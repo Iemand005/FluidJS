@@ -25,6 +25,12 @@ process.stdout.on('resize', resize)
 /** @type {{ x: number; y: number; } | null} */
 let last = {x: 0, y: 0};
 
+/**
+ * @param {number} x1
+ * @param {number} y1
+ * @param {number} x2
+ * @param {number} y2
+ */
 function manhattan2D(x1, y1, x2, y2) {
   return Math.abs(x2 - x1) + Math.abs(y2 - y1);
 }
