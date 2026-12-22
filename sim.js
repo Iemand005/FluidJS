@@ -59,7 +59,7 @@ class Fluid {
 		console.log(line)
 	}
 
-	resize() {
+	resize(W, H) {
 		this.W = W
 		this.H = H
 		this.ink = new Float32Array(W * H)
