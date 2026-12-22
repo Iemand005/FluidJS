@@ -36,11 +36,11 @@ function step() {
 	for (let i = 0; i < ink.length; i++) for (let x = 0; x < W; x++) {
 		const me = y * W + x;
 		const cell = ink[me];
-		if (!cell) return;
 		const nextX = x - windX;
 		const nextY = y - windY;
 		if (nextX < 0 || nextX > W || nextY < 0 || nextY > H) return next[me] = 0;
-		const i = nextY * W + nextX;
+		const nextMe = nextY * W + nextX;
+		if (!nextMe) return;
 		next[me] = cell;
 	}
 }
