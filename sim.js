@@ -34,7 +34,8 @@ process.stdin.on('data', d => {
 
 function step() {
 	for (let i = 0; i < ink.length; i++) for (let x = 0; x < W; x++) {
-		const cell = ink[y * W + x];
+		const me = y * W + x;
+		const cell = ink[me];
 		if (!cell) return;
 		const nextX = x - windX;
 		const nextY = y - windY;
