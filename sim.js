@@ -48,6 +48,10 @@ process.stdin.on('data', d => {
 	// console.log(what, x, y)
 });
 
+function lerp(a, b, s) {
+	return a + (b - a) * s;
+}
+
 function step() {
 	for (let y = 0; y < H; y++) {
 		for (let x = 0; x < W; x++) {
