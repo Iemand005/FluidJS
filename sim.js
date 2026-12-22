@@ -11,7 +11,8 @@ class Fluid {
 	}
 
 	get(x, y) {
-		// your turn
+		if (fromX < 0 || fromX >= W || fromY < 0 || fromY >= H) return 0;
+		return ink[y * W + x]
 	}
 
 	step() {
