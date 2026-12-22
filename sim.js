@@ -8,6 +8,8 @@ class Fluid {
 		this.next = new Float32Array(W * H)
 		this.u = new Float32Array(W * H)
 		this.v = new Float32Array(W * H)
+		this.nextU = new Float32Array(W * H)
+		this.nextV = new Float32Array(W * H)
 	}
 
 	get(a, x, y) {
@@ -34,7 +36,7 @@ class Fluid {
 				const fromX = x - u[me]
 				const fromY = y - v[me]
 
-				next[me] = this.sample(fromX, fromY) * 0.95;
+				next[me] = this.sample(ink, fromX, fromY) * 0.95;
 			}
 		}
 		;[this.ink, this.next] = [next, ink]
