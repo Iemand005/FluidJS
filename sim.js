@@ -1,85 +1,83 @@
+const lerp = (a, b, s) => a + (b - a) * s
 
-const W = 10                        // boxes across
-const H = 5                         // boxes down
-let ink  = new Float32Array(W * H)
-let next = new Float32Array(W * H)
-const u  = new Float32Array(W * H)
-const v  = new Float32Array(W * H)
-
-u.fill(1)                        // blow right
-for (let y = 0; y < H; y++) {
-	u[y * W + 8] = 0             // columns 8 and 9: no wind
-	u[y * W + 9] = 0
-}
-for (let y = 3; y < H; y++) {    // column 7, below the corner
-	u[y * W + 7] = 0
-	v[y * W + 7] = 1             // blow down
-}
-
-process.stdin.setRawMode(true)
-process.stdout.write('\x1b[?1002h\x1b[?1006h')      // mouse on
-
-process.stdin.on('data', d => {
-	const s = d.toString()                            // numbers → text
-
-	if (s === '\x03') {                               // Ctrl+C
-		process.stdout.write('\x1b[?1002l\x1b[?1006l')  // mouse off
-		process.exit()
+class Fluid {
+	constructor(W, H) {
+		this.W = W
+		this.H = H
+		this.ink  = new Float32Array(W * H)
+		this.next = new Float32Array(W * H)
+		this.u = new Float32Array(W * H)
+		this.v = new Float32Array(W * H)
 	}
 
-	if (s === ' ') {
-		step()
-		console.clear()
-		draw()
-		return
+	get(x, y) {
+		// your turn
 	}
 
-	const m = s.match(/\[<(\d+);(\d+);(\d+)([Mm])/)
-	if (!m) return                                    // not the mouse
+	step() {
+		const { W, H, u, v, ink, next } = this
+		for (let y = 0; y < H; y++) {
+			for (let x = 0; x < W; x++) {
+				const me = y * W + x
+				const fromX = x - u[me]
+				const fromY = y - v[me]
 
-	const button = Number(m[1])
-	const x = Number(m[2])
-	const y = Number(m[3])
-
-	let what = 'click'
-	if (button === 32) what = 'drag'
-	if (m[4] === 'm') what = 'release'
-
-	// console.log(what, x, y)
-});
-
-function lerp(a, b, s) {
-	return a + (b - a) * s;
-}
-
-function step() {
-	for (let y = 0; y < H; y++) {
-		for (let x = 0; x < W; x++) {
-			const me = y * W + x;
-			const fromX = x - u[me];
-			const fromY = y - v[me];
-
-			if (fromX < 0 || fromX >= W || fromY < 0 || fromY >= H) {
-				next[me] = 0;
-			} else {
-				const from = fromY * W + fromX;          // box number of "behind me"
-				next[me] = ink[from];      // which array, which box?
+				if (fromX < 0 || fromX >= W || fromY < 0 || fromY >= H) {
+					next[me] = 0
+				} else {
+					next[me] = ink[fromY * W + fromX]
+				}
 			}
 		}
+		;[this.ink, this.next] = [next, ink]
 	}
-	;[ink, next] = [next, ink];
-}
 
-ink[23] = 1
-
-function draw() {
-	let line = ''
-	for (let y = 0; y < H; y++) {
-		for (let x = 0; x < W; x++) {
-			const i = y * W + x
-			line += ink[i] > 0 ? '#' : '.'
+	draw() {
+		const { W, H, ink } = this
+		let line = ''
+		for (let y = 0; y < H; y++) {
+			for (let x = 0; x < W; x++) {
+				line += ink[y * W + x] > 0 ? '#' : '.'
+			}
+			line += '\n'
 		}
-		line += '\n'
+		console.log(line)
 	}
-	console.log(line)
 }
+
+const fluid = new Fluid(10, 5)
+const { W, H, u, v } = fluid
+
+u.fill(1)
+for (let y = 0; y < H; y++) {
+	u[y * W + 8] = 0
+	u[y * W + 9] = 0
+}
+for (let y = 3; y < H; y++) {
+	u[y * W + 7] = 0
+	v[y * W + 7] = 1
+}
+fluid.ink[23] = 1
+
+process.stdin.setRawMode(true)
+process.stdout.write('\x1b[?1002h\x1b[?1006h')
+
+process.stdin.on('data', d => {
+	const s = d.toString()
+
+	if (s === '\x03') {
+		process.stdout.write('\x1b[?1002l\x1b[?1006l')
+		process.exit()
+	}
+	if (s === ' ') {
+		fluid.step()
+		console.clear()
+		fluid.draw()
+		return
+	}
+	const m = s.match(/\[<(\d+);(\d+);(\d+)([Mm])/)
+	if (!m) return
+	// mouse goes here later
+})
+
+fluid.draw()
