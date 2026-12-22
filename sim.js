@@ -18,6 +18,13 @@ process.stdin.on('data', d => {
 		process.exit()
 	}
 
+	if (s === ' ') {
+		step()
+		console.clear()
+		draw()
+		return
+	}
+
 	const m = s.match(/\[<(\d+);(\d+);(\d+)([Mm])/)
 	if (!m) return                                    // not the mouse
 
