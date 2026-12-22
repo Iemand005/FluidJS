@@ -49,7 +49,8 @@ class Fluid {
 		let line = ''
 		for (let y = 0; y < H; y++) {
 			for (let x = 0; x < W; x++) {
-				line += ink[y * W + x] > 0 ? '#' : '.'
+				const shades = ' .:-=+*#%@'
+				line += shades[Math.round(ink[y * W + x] * 9)]
 			}
 			line += '\n'
 		}
