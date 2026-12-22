@@ -16,7 +16,7 @@ function resize() {
 
 function render() {
 	process.stdout.write('\x1b[H')
-	fluid.draw()
+	draw()
 }
 
 resize()
@@ -85,8 +85,6 @@ process.stdin.on('data', d => {
 
 	render()
 })
-
-// fluid.draw()
 
 setInterval(() => {
 	fluid.step()
