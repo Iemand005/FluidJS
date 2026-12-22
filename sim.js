@@ -43,7 +43,7 @@ function step() {
 				next[me] = 0;
 			} else {
 				const from = fromY * W + fromX;          // box number of "behind me"
-				next[me] = ink[____];      // which array, which box?
+				next[me] = ink[from];      // which array, which box?
 			}
 		}
 	}
