@@ -33,9 +33,8 @@ process.stdin.on('data', d => {
 });
 
 function step() {
-	for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-		const i = y * W + x;
-		line += ink[i] > 0 ? '#' : '.'
+	for (let i = 0; i < ink.length; i++) {
+		next[i] = ink[i];
 	}
 }
 
