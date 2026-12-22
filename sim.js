@@ -6,8 +6,15 @@ let next = new Float32Array(W * H)
 const u  = new Float32Array(W * H)
 const v  = new Float32Array(W * H)
 
-const windX = 1   // right
-const windY = 0   // no up or down
+u.fill(1)                        // blow right
+for (let y = 0; y < H; y++) {
+	u[y * W + 8] = 0             // columns 8 and 9: no wind
+	u[y * W + 9] = 0
+}
+for (let y = 3; y < H; y++) {    // column 7, below the corner
+	u[y * W + 7] = 0
+	v[y * W + 7] = 1             // blow down
+}
 
 process.stdin.setRawMode(true)
 process.stdout.write('\x1b[?1002h\x1b[?1006h')      // mouse on
@@ -45,8 +52,8 @@ function step() {
 	for (let y = 0; y < H; y++) {
 		for (let x = 0; x < W; x++) {
 			const me = y * W + x;
-			const fromX = x - windX;
-			const fromY = y - windY;
+			const fromX = x - u[me];
+			const fromY = y - v[me];
 
 			if (fromX < 0 || fromX >= W || fromY < 0 || fromY >= H) {
 				next[me] = 0;
