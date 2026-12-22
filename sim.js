@@ -106,4 +106,10 @@ process.stdin.on('data', d => {
 	fluid.draw()
 })
 
-fluid.draw()
+// fluid.draw()
+
+setInterval(() => {
+	fluid.step()
+	console.clear()
+	fluid.draw()
+}, 100)
