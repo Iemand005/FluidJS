@@ -1,8 +1,8 @@
 
 const W = 10                        // boxes across
 const H = 5                         // boxes down
-const ink = new Array(W * H).fill(0)  // all boxes empty
-const next = new Array(W * H).fill(0)
+let ink = new Array(W * H).fill(0)  // all boxes empty
+let next = new Array(W * H).fill(0)
 
 const windX = 1   // right
 const windY = 0   // no up or down
