@@ -101,6 +101,10 @@ process.stdout.on('resize', resize)
 
 let last = {x: 0, y: 0};
 
+function manhattan2D(x1, y1, x2, y2) {
+  return Math.abs(x2 - x1) + Math.abs(y2 - y1);
+}
+
 process.stdin.on('data', d => {
 	const s = d.toString()
 
@@ -132,10 +136,9 @@ process.stdin.on('data', d => {
 		const i = y * W + x
 		fluid.ink[i] = 1
 
-		// fluid.get(ink, x - 1, y - 1)
-		for (let x = -2; x <= 2; x++) for (let y = -2; y <= 2; y++) if (fluid.isInBounds(x, y)) {
-			const i = y * W + x
-			fluid.ink[i] = 1
+		for (let offX = -2; offX <= 2; offX++) for (let offY = -2; offY <= 2; offY++) if (fluid.isInBounds(offX, offY)) {
+			const i = offY * W + offX
+			fluid.ink[i] = 1 / manhattan2D(x, y, offX, offY);
 		}
 		if (button === 32 && last) {
 			fluid.u[i] = x - last.x
