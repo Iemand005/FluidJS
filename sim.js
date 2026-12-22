@@ -25,5 +25,12 @@ process.stdin.on('data', d => {
 	if (button === 32) what = 'drag'
 	if (m[4] === 'm') what = 'release'
 
-	console.log(what, x, y)
-})
+	// console.log(what, x, y)
+});
+
+let line = ''
+for (let y = 0; y < H; y++) {
+	for (let x = 0; x < H; x++) {
+		line += '.'
+	}
+}
