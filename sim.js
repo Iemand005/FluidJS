@@ -71,7 +71,7 @@ fluid.ink[23] = 1
 process.stdin.setRawMode(true)
 process.stdout.write('\x1b[?1002h\x1b[?1006h')
 
-const last = {x: 0, y: 0};
+let last = {x: 0, y: 0};
 
 process.stdin.on('data', d => {
 	const s = d.toString()
@@ -86,9 +86,33 @@ process.stdin.on('data', d => {
 		fluid.draw()
 		return
 	}
+
 	const m = s.match(/\[<(\d+);(\d+);(\d+)([Mm])/)
 	if (!m) return
-	// mouse goes here later
+
+	const button = Number(m[1])
+	const x = Number(m[2]) - 1
+	const y = Number(m[3]) - 1
+
+	if (m[4] === 'm') {                 // released
+		last = null
+		return
+	}
+	if (button !== 0 && button !== 32) return   // left button only
+
+	const { W, H } = fluid
+	if (x >= 0 && x < W && y >= 0 && y < H) {
+		const i = y * W + x
+		fluid.ink[i] = 1
+		if (button === 32 && last) {
+			fluid.u[i] = x - last.x
+			fluid.v[i] = y - last.y
+		}
+	}
+	last = { x, y }
+
+	console.clear()
+	fluid.draw()
 })
 
 fluid.draw()
