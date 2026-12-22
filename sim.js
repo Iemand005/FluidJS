@@ -28,10 +28,13 @@ process.stdin.on('data', d => {
 	// console.log(what, x, y)
 });
 
+ink[23] = 1
+
 let line = ''
 for (let y = 0; y < H; y++) {
-	for (let x = 0; x < H; x++) {
-		line += '.'
+	for (let x = 0; x < W; x++) {
+		const i = y * W + x
+		line += ink[i] > 0 ? '#' : '.'
 	}
 	line += '\n'
 }
