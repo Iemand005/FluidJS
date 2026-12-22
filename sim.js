@@ -60,7 +60,7 @@ class Fluid {
 const fluid = new Fluid(10, 5)
 const { W, H, u, v } = fluid
 
-u.fill(1)
+u.fill(0.5)
 for (let y = 0; y < H; y++) {
 	u[y * W + 8] = 0
 	u[y * W + 9] = 0
