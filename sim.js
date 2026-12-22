@@ -1,2 +1,24 @@
 process.stdin.setRawMode(true)
-process.stdin.on("data", console.log)
+process.stdout.write('\x1b[?1002h\x1b[?1006h')      // mouse on
+
+process.stdin.on('data', d => {
+	const s = d.toString()                            // numbers → text
+
+	if (s === '\x03') {                               // Ctrl+C
+		process.stdout.write('\x1b[?1002l\x1b[?1006l')  // mouse off
+		process.exit()
+	}
+
+	const m = s.match(/\[<(\d+);(\d+);(\d+)([Mm])/)
+	if (!m) return                                    // not the mouse
+
+	const button = Number(m[1])
+	const x = Number(m[2])
+	const y = Number(m[3])
+
+	let what = 'click'
+	if (button === 32) what = 'drag'
+	if (m[4] === 'm') what = 'release'
+
+	console.log(what, x, y)
+})
