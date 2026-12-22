@@ -57,16 +57,7 @@ class Fluid {
 const fluid = new Fluid(10, 5)
 const { W, H, u, v } = fluid
 
-u.fill(0.5)
-for (let y = 0; y < H; y++) {
-	u[y * W + 8] = 0
-	u[y * W + 9] = 0
-}
-for (let y = 3; y < H; y++) {
-	u[y * W + 7] = 0
-	v[y * W + 7] = 1
-}
-fluid.ink[23] = 1
+// u.fill(0.5)
 
 process.stdin.setRawMode(true)
 process.stdout.write('\x1b[?1002h\x1b[?1006h')
