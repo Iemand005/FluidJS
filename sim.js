@@ -1,3 +1,8 @@
+
+const W = 10                        // boxes across
+const H = 5                         // boxes down
+const ink = new Array(W * H).fill(0)  // all boxes empty
+
 process.stdin.setRawMode(true)
 process.stdout.write('\x1b[?1002h\x1b[?1006h')      // mouse on
 
