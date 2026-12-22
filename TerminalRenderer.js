@@ -1,3 +1,81 @@
 const Fluid = require("./Fluid.js")
 
-const fluid = new Fluid(100, 100);
+
+const fluid = new Fluid(20, 10)
+const { W, H, u, v } = fluid
+
+process.stdin.setRawMode(true)
+process.stdout.write('\x1b[?1002h\x1b[?1006h')
+process.stdout.write('\x1b[?25l')
+
+function resize() {
+	fluid.W = process.stdout.columns
+	fluid.H = process.stdout.rows - 1
+	fluid.resize(fluid.W, fluid.H)
+}
+
+function render() {
+	process.stdout.write('\x1b[H')
+	fluid.draw()
+}
+
+resize()
+process.stdout.on('resize', resize)
+
+let last = {x: 0, y: 0};
+
+function manhattan2D(x1, y1, x2, y2) {
+  return Math.abs(x2 - x1) + Math.abs(y2 - y1);
+}
+
+process.stdin.on('data', d => {
+	const s = d.toString()
+
+	if (s === '\x03') {
+		process.stdout.write('\x1b[?1002l\x1b[?1006l\x1b[?25h')
+		process.exit()
+	}
+	if (s === ' ') {
+		fluid.step()
+		render()
+		return
+	}
+
+	const m = s.match(/\[<(\d+);(\d+);(\d+)([Mm])/)
+	if (!m) return
+
+	const button = Number(m[1])
+	const x = Number(m[2]) - 1
+	const y = Number(m[3]) - 1
+
+	if (m[4] === 'm') {                 // released
+		last = null
+		return
+	}
+	if (button !== 0 && button !== 32) return   // left button only
+
+	const { W, H } = fluid
+	if (x >= 0 && x < W && y >= 0 && y < H) {
+		const i = y * W + x
+		fluid.ink[i] = 1
+
+		for (let offX = -2; offX <= 2; offX++) for (let offY = -2; offY <= 2; offY++) if (fluid.isInBounds(offX, offY)) {
+			const i = offY * W + offX
+			fluid.ink[i] = 10 / manhattan2D(x, y, offX, offY);
+		}
+		if (button === 32 && last) {
+			fluid.u[i] = x - last.x
+			fluid.v[i] = y - last.y
+		}
+	}
+	last = { x, y }
+
+	render()
+})
+
+// fluid.draw()
+
+setInterval(() => {
+	fluid.step()
+	render()
+}, 100)
