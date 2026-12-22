@@ -59,12 +59,14 @@ function step() {
 
 ink[23] = 1
 
-let line = ''
-for (let y = 0; y < H; y++) {
-	for (let x = 0; x < W; x++) {
-		const i = y * W + x
-		line += ink[i] > 0 ? '#' : '.'
+function draw() {
+	let line = ''
+	for (let y = 0; y < H; y++) {
+		for (let x = 0; x < W; x++) {
+			const i = y * W + x
+			line += ink[i] > 0 ? '#' : '.'
+		}
+		line += '\n'
 	}
-	line += '\n'
+	console.log(line)
 }
-console.log(line)
