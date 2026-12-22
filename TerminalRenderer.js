@@ -28,6 +28,19 @@ function manhattan2D(x1, y1, x2, y2) {
   return Math.abs(x2 - x1) + Math.abs(y2 - y1);
 }
 
+function draw() {
+	const { W, H, ink } = fluid;
+	let line = ''
+	for (let y = 0; y < H; y++) {
+		for (let x = 0; x < W; x++) {
+			const shades = ' .:-=+*#%@'
+			line += shades[Math.round(ink[y * W + x] * 9)]
+		}
+		line += '\n'
+	}
+	console.log(line)
+}
+
 process.stdin.on('data', d => {
 	const s = d.toString()
 
