@@ -132,7 +132,11 @@ process.stdin.on('data', d => {
 		const i = y * W + x
 		fluid.ink[i] = 1
 
-		fluid.get(ink, x - 1, y - 1)
+		// fluid.get(ink, x - 1, y - 1)
+		for (let x = -2; x <= 2; x++) for (let y = -2; y <= 2; y++) if (fluid.isInBounds(x, y)) {
+			const i = y * W + x
+			fluid.ink[i] = 1
+		}
 		if (button === 32 && last) {
 			fluid.u[i] = x - last.x
 			fluid.v[i] = y - last.y
