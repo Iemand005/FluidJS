@@ -1,9 +1,11 @@
 {
 	"compilerOptions": {
-		"checkJs": true
+		"checkJs": true,
+		"types": ["node"]
 	},
 	"include": [
 		"**/*.js",
 		"*.d.ts"
-	]
+	],
+	
 }
