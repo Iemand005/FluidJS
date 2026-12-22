@@ -37,9 +37,13 @@ class Fluid {
 				const fromY = y - v[me]
 
 				next[me] = this.sample(ink, fromX, fromY) * 0.99;
+				nextU[me] = this.sample(u, fromX, fromY) * 0.99;
+				nextV[me] = this.sample(v, fromX, fromY) * 0.99;
 			}
 		}
 		;[this.ink, this.next] = [next, ink]
+		;[this.u, this.nextU] = [nextU, u]
+		;[this.v, this.nextV] = [nextV, v]
 	}
 
 	draw() {
