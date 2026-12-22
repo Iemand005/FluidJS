@@ -10,12 +10,12 @@ class Fluid {
 		this.v = new Float32Array(W * H)
 	}
 
-	get(x, y) {
+	get(a, x, y) {
 		if (x < 0 || x >= this.W || y < 0 || y >= this.H) return 0;
-		return this.ink[y * this.W + x]
+		return a[y * this.W + x]
 	}
 
-	sample(x, y) {
+	sample(a, x, y) {
 		const x0 = Math.floor(x);
 		const y0 = Math.floor(y);
 		const s = x - x0;
