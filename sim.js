@@ -63,10 +63,17 @@ class Fluid {
 const fluid = new Fluid(20, 10)
 const { W, H, u, v } = fluid
 
-// u.fill(0.5)
-
 process.stdin.setRawMode(true)
 process.stdout.write('\x1b[?1002h\x1b[?1006h')
+
+function resize() {
+	fluid.W = process.stdout.columns
+	fluid.H = process.stdout.rows - 1
+	fluid.resize(fluid.W, fluid.H)
+}
+
+resize()
+process.stdout.on('resize', resize)
 
 let last = {x: 0, y: 0};
 
