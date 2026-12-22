@@ -15,6 +15,17 @@ class Fluid {
 		return this.ink[y * this.W + x]
 	}
 
+	sample(x, y) {
+		const x0 = Math.floor(x);
+		const y0 = Math.floor(y);
+		const s = x - x0;
+		const t = y - y0;
+
+		const top    = lerp(this.get(x0, y0), this.get(____, ____), s)
+		const bottom = lerp(____, ____, s)
+		return lerp(____, ____, ____)
+	}
+
 	step() {
 		const { W, H, u, v, ink, next } = this
 		for (let y = 0; y < H; y++) {
