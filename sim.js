@@ -76,6 +76,7 @@ const { W, H, u, v } = fluid
 
 process.stdin.setRawMode(true)
 process.stdout.write('\x1b[?1002h\x1b[?1006h')
+process.stdout.write('\x1b[?25l')
 
 function resize() {
 	fluid.W = process.stdout.columns
@@ -97,7 +98,7 @@ process.stdin.on('data', d => {
 	const s = d.toString()
 
 	if (s === '\x03') {
-		process.stdout.write('\x1b[?1002l\x1b[?1006l')
+		process.stdout.write('\x1b[?1002l\x1b[?1006l\x1b[?25h')
 		process.exit()
 	}
 	if (s === ' ') {
