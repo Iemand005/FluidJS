@@ -34,11 +34,7 @@ class Fluid {
 				const fromX = x - u[me]
 				const fromY = y - v[me]
 
-				if (fromX < 0 || fromX >= W || fromY < 0 || fromY >= H) {
-					next[me] = 0
-				} else {
-					next[me] = ink[fromY * W + fromX]
-				}
+				next[me] = this.sample(fromX, fromY);
 			}
 		}
 		;[this.ink, this.next] = [next, ink]
