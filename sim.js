@@ -33,4 +33,6 @@ for (let y = 0; y < H; y++) {
 	for (let x = 0; x < H; x++) {
 		line += '.'
 	}
+	line += '\n'
 }
+console.log(line)
