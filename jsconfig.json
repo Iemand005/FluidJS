@@ -3,6 +3,7 @@
 		"checkJs": true
 	},
 	"include": [
-		"**/*.js"
+		"**/*.js",
+		"*.d.ts"
 	]
 }
