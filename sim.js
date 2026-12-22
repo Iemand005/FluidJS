@@ -11,8 +11,8 @@ class Fluid {
 	}
 
 	get(x, y) {
-		if (fromX < 0 || fromX >= W || fromY < 0 || fromY >= H) return 0;
-		return ink[y * W + x]
+		if (x < 0 || x >= this.W || y < 0 || y >= this.H) return 0;
+		return this.ink[y * this.W + x]
 	}
 
 	step() {
