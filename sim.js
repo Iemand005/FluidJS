@@ -71,6 +71,8 @@ fluid.ink[23] = 1
 process.stdin.setRawMode(true)
 process.stdout.write('\x1b[?1002h\x1b[?1006h')
 
+const last = {x: 0, y: 0};
+
 process.stdin.on('data', d => {
 	const s = d.toString()
 
