@@ -33,16 +33,21 @@ process.stdin.on('data', d => {
 });
 
 function step() {
-	for (let i = 0; i < ink.length; i++) for (let x = 0; x < W; x++) {
-		const me = y * W + x;
-		const cell = ink[me];
-		const nextX = x - windX;
-		const nextY = y - windY;
-		if (nextX < 0 || nextX > W || nextY < 0 || nextY > H) return next[me] = 0;
-		const nextMe = nextY * W + nextX;
-		if (!nextMe) return;
-		next[me] = cell;
+	for (let y = 0; y < H; y++) {
+		for (let x = 0; x < W; x++) {
+			const me = y * W + x;
+			const fromX = x - windX;
+			const fromY = y - windY;
+
+			if (fromX < 0 || fromX >= W || fromY < 0 || fromY >= H) {
+				next[me] = 0;
+			} else {
+				const from = fromY * W + fromX;          // box number of "behind me"
+				next[me] = ink[____];      // which array, which box?
+			}
+		}
 	}
+	;[ink, next] = [next, ink];
 }
 
 ink[23] = 1
