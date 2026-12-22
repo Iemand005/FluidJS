@@ -58,6 +58,14 @@ class Fluid {
 		}
 		console.log(line)
 	}
+
+	resize() {
+		this.W = W
+		this.H = H
+		this.ink = new Float32Array(W * H)
+		this.u = new Float32Array(W * H)
+		this.v = new Float32Array(W * H)
+	}
 }
 
 const fluid = new Fluid(20, 10)
