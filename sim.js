@@ -39,9 +39,9 @@ function step() {
 		if (!cell) return;
 		const nextX = x - windX;
 		const nextY = y - windY;
-		if (nextX < 0 || nextX > W || nextY < 0 || nextY > H) return;
+		if (nextX < 0 || nextX > W || nextY < 0 || nextY > H) return next[me] = 0;
 		const i = nextY * W + nextX;
-		next[i] = cell;
+		next[me] = cell;
 	}
 }
 
