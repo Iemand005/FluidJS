@@ -83,6 +83,11 @@ function resize() {
 	fluid.resize(fluid.W, fluid.H)
 }
 
+function render() {
+	process.stdout.write('\x1b[H')
+	fluid.draw()
+}
+
 resize()
 process.stdout.on('resize', resize)
 
@@ -97,8 +102,7 @@ process.stdin.on('data', d => {
 	}
 	if (s === ' ') {
 		fluid.step()
-		console.clear()
-		fluid.draw()
+		render()
 		return
 	}
 
@@ -126,14 +130,12 @@ process.stdin.on('data', d => {
 	}
 	last = { x, y }
 
-	console.clear()
-	fluid.draw()
+	render()
 })
 
 // fluid.draw()
 
 setInterval(() => {
 	fluid.step()
-	console.clear()
-	fluid.draw()
+	render()
 }, 100)
