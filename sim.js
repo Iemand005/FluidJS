@@ -36,7 +36,7 @@ function step() {
 	for (let i = 0; i < ink.length; i++) for (let x = 0; x < W; x++) {
 		const cell = ink[y * W + x];
 		if (!cell) return;
-		const i = y - windY * W + x - windX;
+		const i = (y - windY) * W + (x - windX);
 		next[i] = cell;
 	}
 }
