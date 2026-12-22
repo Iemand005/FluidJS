@@ -1,8 +1,10 @@
 
 const W = 10                        // boxes across
 const H = 5                         // boxes down
-let ink = new Array(W * H).fill(0)  // all boxes empty
-let next = new Array(W * H).fill(0)
+let ink  = new Float32Array(W * H)
+let next = new Float32Array(W * H)
+const u  = new Float32Array(W * H)
+const v  = new Float32Array(W * H)
 
 const windX = 1   // right
 const windY = 0   // no up or down
