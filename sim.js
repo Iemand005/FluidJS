@@ -12,6 +12,11 @@ class Fluid {
 		this.nextV = new Float32Array(W * H)
 	}
 
+	/**
+	 * @param {Float32Array} a
+	 * @param {number} x
+	 * @param {number} y
+	 */
 	get(a, x, y) {
 		if (x < 0 || x >= this.W || y < 0 || y >= this.H) return 0;
 		return a[y * this.W + x]
@@ -124,6 +129,8 @@ process.stdin.on('data', d => {
 	if (x >= 0 && x < W && y >= 0 && y < H) {
 		const i = y * W + x
 		fluid.ink[i] = 1
+
+		fluid.get(ink, x - 1, y - 1)
 		if (button === 32 && last) {
 			fluid.u[i] = x - last.x
 			fluid.v[i] = y - last.y
