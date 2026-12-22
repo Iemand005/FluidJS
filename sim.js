@@ -63,8 +63,11 @@ class Fluid {
 		this.W = W
 		this.H = H
 		this.ink = new Float32Array(W * H)
+		this.next = new Float32Array(W * H)
 		this.u = new Float32Array(W * H)
+		this.nextU = new Float32Array(W * H)
 		this.v = new Float32Array(W * H)
+		this.nextV = new Float32Array(W * H)
 	}
 }
 
