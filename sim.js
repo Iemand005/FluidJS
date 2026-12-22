@@ -54,7 +54,7 @@ class Fluid {
 	}
 }
 
-const fluid = new Fluid(10, 5)
+const fluid = new Fluid(20, 10)
 const { W, H, u, v } = fluid
 
 // u.fill(0.5)
