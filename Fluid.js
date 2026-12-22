@@ -53,18 +53,18 @@ class Fluid {
 		;[this.v, this.nextV] = [nextV, v]
 	}
 
-	draw() {
-		const { W, H, ink } = this
-		let line = ''
-		for (let y = 0; y < H; y++) {
-			for (let x = 0; x < W; x++) {
-				const shades = ' .:-=+*#%@'
-				line += shades[Math.round(ink[y * W + x] * 9)]
-			}
-			line += '\n'
-		}
-		console.log(line)
-	}
+	// draw() {
+	// 	const { W, H, ink } = this
+	// 	let line = ''
+	// 	for (let y = 0; y < H; y++) {
+	// 		for (let x = 0; x < W; x++) {
+	// 			const shades = ' .:-=+*#%@'
+	// 			line += shades[Math.round(ink[y * W + x] * 9)]
+	// 		}
+	// 		line += '\n'
+	// 	}
+	// 	console.log(line)
+	// }
 
 	resize(W, H) {
 		this.W = W
