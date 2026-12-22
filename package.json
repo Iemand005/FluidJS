@@ -1,0 +1,23 @@
+{
+  "name": "fluidjs",
+  "version": "1.0.0",
+  "description": "",
+  "homepage": "https://github.com/Iemand005/FluidJS#readme",
+  "bugs": {
+    "url": "https://github.com/Iemand005/FluidJS/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Iemand005/FluidJS.git"
+  },
+  "license": "ISC",
+  "author": "",
+  "type": "commonjs",
+  "main": "Fluid.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12"
+  }
+}
