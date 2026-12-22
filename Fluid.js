@@ -156,3 +156,7 @@ setInterval(() => {
 	fluid.step()
 	render()
 }, 100)
+
+if (typeof module !== 'undefined') {
+    module.exports = Fluid
+}
