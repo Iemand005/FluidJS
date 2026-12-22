@@ -21,9 +21,9 @@ class Fluid {
 		const s = x - x0;
 		const t = y - y0;
 
-		const top    = lerp(this.get(x0, y0), this.get(____, ____), s)
-		const bottom = lerp(____, ____, s)
-		return lerp(____, ____, ____)
+		const top    = lerp(this.get(x0, y0), this.get(s, t), s);
+		const bottom = lerp(s, t, s)
+		return lerp(top, bottom, top)
 	}
 
 	step() {
