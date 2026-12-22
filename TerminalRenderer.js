@@ -22,6 +22,7 @@ function render() {
 resize()
 process.stdout.on('resize', resize)
 
+/** @type {{ x: number; y: number; } | null} */
 let last = {x: 0, y: 0};
 
 function manhattan2D(x1, y1, x2, y2) {
@@ -66,6 +67,7 @@ process.stdin.on('data', d => {
 		return
 	}
 	if (button !== 0 && button !== 32) return   // left button only
+	if (!last) return;
 
 	const { W, H } = fluid
 	if (x >= 0 && x < W && y >= 0 && y < H) {
