@@ -4,6 +4,10 @@ const DYE = 2;   // colour cells per velocity cell: 1 = fastest, 3 = sharpest
 const GLOW = 0.15;
 
 class ColorFluid extends Fluid {
+	/**
+	 * @param {number} w
+	 * @param {number} h
+	 */
 	constructor(w, h) {
 		super(w, h);
 		const make = () => new Float32Array(w * DYE * h * DYE);
