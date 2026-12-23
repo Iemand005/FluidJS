@@ -58,7 +58,7 @@ class ColorFluid extends Fluid {
 		const { u, v, W, H, rgb, spare } = this;
 		const w = W * DYE, h = H * DYE;
 		const [r, g, b] = rgb, [nr, ng, nb] = spare;
-		for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) {
+		this.forEach((x, y, i) => {
 			const vx = (x + 0.5) / DYE - 0.5, vy = (y + 0.5) / DYE - 0.5;
 			const fx = Math.max(0, Math.min(w - 1.001, x - this.sample(u, vx, vy) * DYE));
 			const fy = Math.max(0, Math.min(h - 1.001, y - this.sample(v, vx, vy) * DYE));
@@ -69,7 +69,7 @@ class ColorFluid extends Fluid {
 			nr[i] = r[p] * a + r[p + 1] * c + r[p + w] * d + r[p + w + 1] * e;
 			ng[i] = g[p] * a + g[p + 1] * c + g[p + w] * d + g[p + w + 1] * e;
 			nb[i] = b[p] * a + b[p + 1] * c + b[p + w] * d + b[p + w + 1] * e;
-		}
+		});
 		[this.rgb, this.spare] = [spare, rgb];
 	}
 
