@@ -1,4 +1,4 @@
 
-class FluidSim {
-	
+class FluidRenderer extends Graphics2D {
+
 }
