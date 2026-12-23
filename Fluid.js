@@ -11,7 +11,7 @@ class Fluid {
 	 * @param {number} h
 	 */
 	constructor(w, h) {
-		this.diffusionCoefficient = 0.1;
+		this.diffusionCoefficient = 0.5;
 
 		this.W = w
 		this.H = h
