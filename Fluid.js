@@ -202,7 +202,7 @@ class DyedFluid extends Fluid {
 	 * @param {number} height
 	 * @param {number} channels
 	 */
-	constructor(width, height, channels = 1, scale = 2, fade = 0.99) {
+	constructor(width, height, channels = 3co, scale = 2, fade = 0.99) {
 		super(width, height);
 		this.scale = scale;
 		this.fade = fade;
