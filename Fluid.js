@@ -91,14 +91,14 @@ class Fluid {
 		;[this.v, this.nextV] = [this.nextV, v]
 	}
 
-	calculateDivergence( ) {
+	calculateDivergence() {
 		const {u, v} = this;
 		for (let y = 0; y < this.H; y++) {
 			for (let x = 0; x < this.W; x++) {
 				const i = y * this.W + x;
 				const [leftPos, rightPos, topPos, bottomPos] = [i - 1, i + 1, i - this.W, i + this.W];
-				const uleft = y === 0 ? u[i] :  u[leftPos];
-				const uright = y === this.W - 1 ? u[i] :  u[rightPos];
+				const uleft = x === 0 ? u[i] :  u[leftPos];
+				const uright = x === this.W - 1 ? u[i] :  u[rightPos];
 				const vtop = y === 0 ? v[i] : v[topPos];
 				const vbottom = y === this.H - 1 ? v[i] : v[bottomPos];
 
