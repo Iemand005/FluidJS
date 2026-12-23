@@ -80,7 +80,7 @@ process.stdin.on('data', d => {
 		const i = y * W + x
 		fluid.ink[i] = 1
 
-		for (let offX = -2; offX <= 2; offX++) for (let offY = -2; offY <= 2; offY++) if (!fluid.isInBounds(offX, offY)) {
+		for (let offX = -2; offX <= 2; offX++) for (let offY = -2; offY <= 2; offY++) if (fluid.isInBounds(offX, offY)) {
 			const i = offY * W + offX
 			fluid.ink[i] = 10 / manhattan2D(x, y, offX, offY);
 		}
