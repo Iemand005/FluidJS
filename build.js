@@ -3,7 +3,7 @@ const path = require('path');
 const babel = require('@babel/core');
 
 const root = __dirname;
-const outDirName = process.argv[2] || 'build';
+const outDirName = process.argv[2] || 'docs';
 const outDir = path.resolve(root, outDirName);
 const indexPath = path.resolve(root, 'index.html');
 
@@ -19,6 +19,16 @@ function isLocalSrc(src) {
   return src && !/^([a-z]+:)?\/\//i.test(src) && !/^data:/i.test(src);
 }
 
+function copyDir(srcDir, destDir) {
+  ensureDir(destDir);
+  for (const entry of fs.readdirSync(srcDir, { withFileTypes: true })) {
+    const src = path.join(srcDir, entry.name);
+    const dest = path.join(destDir, entry.name);
+    if (entry.isDirectory()) copyDir(src, dest);
+    else if (entry.isFile()) fs.copyFileSync(src, dest);
+  }
+}
+
 const html = read(indexPath);
 
 // Collect local script src attributes in order.
@@ -30,7 +40,7 @@ while ((match = scriptRe.exec(html)) !== null) {
   const attrs = match[1] || '';
   const srcMatch = attrs.match(srcRe);
   if (!srcMatch) continue;
-  const src = srcMatch[1] ? srcMatch[2] : srcMatch[2];
+  const src = srcMatch[2];
   if (isLocalSrc(src)) scripts.push(src);
 }
 
@@ -42,7 +52,7 @@ if (scripts.length === 0) {
 console.log('Bundling scripts in order:');
 scripts.forEach((s) => console.log(' - ' + s));
 
-let combined = scripts.map((src) => {
+const combined = scripts.map((src) => {
   const abs = path.resolve(root, src);
   if (!fs.existsSync(abs)) {
     throw new Error('Script not found: ' + src);
@@ -66,9 +76,8 @@ if (!result || typeof result.code !== 'string') {
 ensureDir(outDir);
 fs.writeFileSync(path.resolve(outDir, 'app.js'), result.code, 'utf8');
 
-// Build index.html that keeps the same structure but replaces local scripts with the bundle.
+// Build index.html: remove local scripts, keep external scripts, inject bundle.
 let outHtml = html;
-// Remove local script tags.
 outHtml = outHtml.replace(/<script\b([^>]*)>\s*<\/script>\s*/gi, (full, attrs) => {
   const srcMatch = (attrs || '').match(srcRe);
   if (!srcMatch) return full;
@@ -77,7 +86,6 @@ outHtml = outHtml.replace(/<script\b([^>]*)>\s*<\/script>\s*/gi, (full, attrs) =
   return full;
 });
 
-// Insert bundle before closing body (or at end).
 const bundleTag = '\t<script src="app.js"></script>\n';
 if (/<\/body>/i.test(outHtml)) {
   outHtml = outHtml.replace(/<\/body>/i, bundleTag + '</body>');
@@ -86,6 +94,13 @@ if (/<\/body>/i.test(outHtml)) {
 }
 
 fs.writeFileSync(path.resolve(outDir, 'index.html'), outHtml, 'utf8');
+
+// Copy WebGraphics folder as-is (already IE-compatible source, useful for reference).
+const webGraphicsSrc = path.resolve(root, 'WebGraphics');
+if (fs.existsSync(webGraphicsSrc)) {
+  copyDir(webGraphicsSrc, path.resolve(outDir, 'WebGraphics'));
+  console.log('Copied WebGraphics/');
+}
 
 console.log('Built to ' + outDir);
 console.log(' - index.html');
