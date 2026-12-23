@@ -87,6 +87,7 @@ let lastTime = performance.now();
 /** @param {number} now */
 function render(now) {
 	accumulator += (now - lastTime) / 1000;
+	accumulator = Math.min(accumulator, dt * 5);
 	lastTime = now;
 
 	while (accumulator >= dt) {
