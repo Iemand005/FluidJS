@@ -114,6 +114,7 @@ class FluidRenderer extends Graphics2D {
 		const w = Math.round(GRID * Math.min(sw / short, 2.5));
 		const h = Math.round(GRID * Math.min(sh / short, 2.5));
 		if (this.fluid && this.fluid.W === w && this.fluid.H === h) return;
+		/** @type {ColorFluid} */
 		this.fluid = new ColorFluid(w, h);
 		this.small.width = w * DYE;
 		this.small.height = h * DYE;
