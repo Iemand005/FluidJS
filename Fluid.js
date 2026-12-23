@@ -145,8 +145,7 @@ class Fluid {
 			for (let y = 0, i = 0; y < H; y++) {
 				const up = y > 0 ? -W : 0, down = y < H - 1 ? W : 0;
 				for (let x = 0; x < W; x++, i++)
-					q[i] = (p[x > 0 ? i - 1 : i] + p[x < W - 1 ? i + 1 : i]
-						+ p[i + up] + p[i + down] - this.divergence[i]) / 4;
+					q[i] = (p[x > 0 ? i - 1 : i] + p[x < W - 1 ? i + 1 : i] + p[i + up] + p[i + down] - this.divergence[i]) / 4;
 			}
 			[p, q] = [q, p];
 		}
