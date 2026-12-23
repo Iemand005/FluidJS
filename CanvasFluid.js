@@ -65,7 +65,6 @@ class FluidRenderer extends Graphics2D {
 		ctx.globalAlpha = GLOW;
 		ctx.drawImage(this.small, 0, 0, canvas.width, canvas.height);
 		ctx.globalAlpha = 1;
-		ctx.filter = "none";
 	}
 }
 
@@ -115,7 +114,7 @@ canvas.addEventListener("pointermove", (ev) => {
 for (const type of ["pointerup", "pointercancel"])
 	canvas.addEventListener(type, (ev) => pointers.delete(/** @type {PointerEvent} */ (ev).pointerId));
 
-const dt = 1 / 30;
+const dt = 1 / 60;
 let accumulator = 0;
 let lastTime = performance.now();
 let changed = false;
