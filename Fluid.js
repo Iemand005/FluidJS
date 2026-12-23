@@ -134,6 +134,27 @@ class Fluid {
 		}
 	}
 
+	projectVelocity() {
+		const {pressure} = this;
+		const { W, H, u, v, ink, next, nextU, nextV } = this
+
+		for (let y = 0; y < this.H; y++) {
+			for (let x = 0; x < this.W; x++) {
+				const i = y * this.W + x;
+				const [leftPos, rightPos, topPos, bottomPos] = [i - 1, i + 1, i - this.W, i + this.W];
+				const pLeft = x === 0 ? pressure[i] : pressure[leftPos];
+				const pRight =  x === this.W - 1 ? pressure[i] : pressure[rightPos];
+				const pTop = y === 0 ? pressure[i] : pressure[topPos];
+				const pBottom =  y === this.H - 1 ? pressure[i] : pressure[bottomPos];
+
+				this.nextU
+			}
+		}
+
+		;[this.u, this.nextU] = [nextU, u];
+		;[this.v, this.nextV] = [nextV, v];
+	}
+
 	step() {
 		const { W, H, u, v, ink, next, nextU, nextV } = this
 		for (let y = 0; y < H; y++) {
