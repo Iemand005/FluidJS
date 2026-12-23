@@ -54,7 +54,16 @@ class Fluid {
 	}
 
 	diffuseVelocity() {
-
+		const { u } = this;
+		for (let y = 0; y < this.H; y++) {
+			for (let x = 0; x < this.W; x++) {
+				const ime = y * this.W + x;
+				const left = u[i - 1];
+				const right = u[i + 1];
+				const top = u[i - this.W];
+				const bottom = u[i + this.W];
+			}
+		}
 	}
 
 	step() {
