@@ -23,7 +23,7 @@ resize()
 process.stdout.on('resize', resize)
 
 /** @type {{ x: number; y: number; } | null} */
-let last = {x: 0, y: 0};
+let last = null;
 
 /**
  * @param {number} x1

@@ -4,6 +4,9 @@ class FluidRenderer extends Graphics2D {
 
 const renderer = new FluidRenderer();
 
+/** @type {{ x: number; y: number; } | null} */
+let last = null;
+
 function onMouseMove(ev) {
 	console.log(ev)
 }
