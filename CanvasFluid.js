@@ -112,7 +112,11 @@ class FluidRenderer extends Graphics2D {
 		this.resize();
 	}
 
-	resize() {
+	/**
+	 * @param {number} [w]
+	 * @param {number} [h]
+	 */
+	resize(width, height) {
 		const sw = Math.max(1, window.innerWidth), sh = Math.max(1, window.innerHeight);
 		this.canvas.width = sw;
 		this.canvas.height = sh;
