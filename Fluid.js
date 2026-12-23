@@ -221,7 +221,7 @@ class DyedFluid extends Fluid {
 	 * @param {number} y
 	 * @param {number} dx
 	 * @param {number} dy
-	 * @param {number} color
+	 * @param {number[]} color
 	 * @param {number} radius
 	 */
 	splat(x, y, dx, dy, color, radius = 6) {
