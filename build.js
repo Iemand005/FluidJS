@@ -201,7 +201,7 @@ async function main() {
       if (/<head>/i.test(htaHtml)) {
         htaHtml = htaHtml.replace(/<head>/i,
           '<head>\n\t<HTA:APPLICATION APPLICATIONNAME="Fluid" BORDER="thin" CAPTION="yes" SHOWINTASKBAR="yes" SINGLEINSTANCE="no" SYSMENU="yes" SCROLL="no" WINDOWSTATE="normal" />'
-        );x
+        );
       }
       // HTA mouse-event shim (uses exposed handlers; no MSPointer events).
       const htaMouseShim = "\t<script>(function(){var c=document.querySelector('canvas');if(!c||!window.fluidPointerDown)return;var down=false;function e(ev){ev=ev||window.event;return {clientX:ev.clientX,clientY:ev.clientY,pointerId:'mouse'};}c.onmousedown=function(ev){down=true;window.fluidPointerDown(e(ev));};c.onmousemove=function(ev){if(!down)return;window.fluidPointerMove(e(ev));};document.onmouseup=function(ev){if(!down)return;down=false;window.fluidPointerUp(e(ev));};}());</script>\n";
