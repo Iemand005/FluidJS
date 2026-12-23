@@ -19,12 +19,29 @@ class Fluid {
 		this.v = new Float32Array(w * h)
 		this.nextU = new Float32Array(w * h)
 		this.nextV = new Float32Array(w * h)
-
 		this.divergence = new Float32Array(w * h)
 		this.pressure = new Float32Array(w * h)
 		this.nextPressure = new Float32Array(w * h)
 
 		this.diffusionCoefficient = 0.1;
+	}
+
+	/**
+	 * @param {number} w
+	 * @param {number} h
+	 */
+	resize(w, h) {
+		this.W = w;
+		this.H = h;
+		this.ink = new Float32Array(w * h);
+		this.next = new Float32Array(w * h);
+		this.u = new Float32Array(w * h);
+		this.nextU = new Float32Array(w * h);
+		this.v = new Float32Array(w * h);
+		this.nextV = new Float32Array(w * h);
+		this.divergence = new Float32Array(w * h);
+		this.pressure = new Float32Array(w * h);
+		this.nextPressure = new Float32Array(w * h);
 	}
 
 	/**
@@ -175,22 +192,11 @@ class Fluid {
 		this.projectVelocity();
 	}
 
-	/**
-	 * @param {number} w
-	 * @param {number} h
-	 */
-	resize(w, h) {
-		this.W = w
-		this.H = h
-		this.ink = new Float32Array(w * h)
-		this.next = new Float32Array(w * h)
-		this.u = new Float32Array(w * h)
-		this.nextU = new Float32Array(w * h)
-		this.v = new Float32Array(w * h)
-		this.nextV = new Float32Array(w * h)
-		this.divergence = new Float32Array(w * h);
-		this.pressure = new Float32Array(w * h);
-		this.nextPressure = new Float32Array(w * h);
+	maxDivergence() {
+		let max = 0;
+		for (const d of this.divergence)
+			max = Math.max(max, Math.abs(d));
+		return max;
 	}
 }
 
