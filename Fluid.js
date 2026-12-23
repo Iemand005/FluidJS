@@ -22,7 +22,7 @@ class Fluid {
 		return a[y * this.W + x]
 	}
 
-	isInBounds = (x, y) => x >= 0 || x < this.W || y >= 0 || y < this.H;
+	isInBounds = (x, y) => x >= 0 && x < this.W && y >= 0 && y < this.H;
 
 	sample(a, x, y) {
 		const x0 = Math.floor(x);
