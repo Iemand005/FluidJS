@@ -4,6 +4,30 @@ class FluidRenderer extends Graphics2D {
 		/** @type {import("./Fluid.js").Fluid} */
 		this.fluid = new Fluid;
 	}
+
+	draw() {
+		const { W, H, ink } = this.fluid;
+
+		if (!this.imageData || this.imageData.width !== W || this.imageData.height !== H) {
+			this.canvas.width = W;
+			this.canvas.height = H;
+			this.imageData = this.ctx.createImageData(W, H);
+		}
+
+		const pixels = this.imageData.data;
+
+		for (let i = 0; i < ink.length; i++) {
+			const value = Math.max(0, Math.min(1, ink[i])) * 255;
+			const p = i * 4;
+
+			pixels[p] = value;
+			pixels[p + 1] = value;
+			pixels[p + 2] = value;
+			pixels[p + 3] = 255;
+		}
+
+		this.ctx.putImageData(this.imageData, 0, 0);
+	}
 }
 
 const renderer = new FluidRenderer();
@@ -41,9 +65,9 @@ window.addEventListener("mouseup", function() {
 });
 
 function render() {
-	process.stdout.write('\x1b[H')
+	// process.stdout.write('\x1b[H')
 	// console.clear()
-	draw()
+	renderer.draw()
 }
 
 setInterval(() => {
