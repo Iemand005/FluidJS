@@ -94,18 +94,25 @@ const toGrid = (ev) => {
 };
 const colour = (h) => [0, 2, 4].map((k) => (0.5 + 0.5 * Math.cos(h + k)) ** 2);
 
+/** @param {MouseEvent | PointerEvent} ev  */
+function pointerId(ev) {
+	return ev && ev.pointerId != null ? ev.pointerId : "mouse";
+}
+
 function onPointerDown(ev) {
-	if (typeof canvas.setPointerCapture === "function") {
+	const id = pointerId(ev);
+	if (typeof canvas.setPointerCapture === "function" && ev.pointerId != null) {
 		try { canvas.setPointerCapture(ev.pointerId); } catch (e) { /* IE/HTA */ }
 	}
 	hue += 1.7;
 	const [x, y] = toGrid(ev);
-	pointers[ev.pointerId] = { x, y, hue };
+	pointers[id] = { x, y, hue };
 	renderer.fluid.splat(x, y, 0, 0, colour(hue));
 }
 
 function onPointerMove(ev) {
-	const p = pointers[ev.pointerId];
+	const id = pointerId(ev);
+	const p = pointers[id];
 	if (!p) return;
 	const [x, y] = toGrid(ev);
 	const dx = x - p.x, dy = y - p.y;
@@ -119,7 +126,7 @@ function onPointerMove(ev) {
 }
 
 function onPointerUp(ev) {
-	delete pointers[ev.pointerId];
+	delete pointers[pointerId(ev)];
 }
 
 // Standard pointer events
@@ -128,10 +135,10 @@ canvas.addEventListener("pointermove", onPointerMove);
 canvas.addEventListener("pointerup", onPointerUp);
 canvas.addEventListener("pointercancel", onPointerUp);
 
-// IE10/HTA (MSPointer*) fallback
-canvas.addEventListener("MSPointerDown", onPointerDown);
-canvas.addEventListener("MSPointerMove", onPointerMove);
-canvas.addEventListener("MSPointerUp", onPointerUp);
+// Expose for HTA/mouse-event shim builds.
+window.fluidPointerDown = onPointerDown;
+window.fluidPointerMove = onPointerMove;
+window.fluidPointerUp = onPointerUp;
 
 const dt = 1 / 60;
 let accumulator = 0;

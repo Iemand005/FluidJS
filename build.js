@@ -203,6 +203,9 @@ async function main() {
           '<head>\n\t<HTA:APPLICATION APPLICATIONNAME="Fluid" BORDER="thin" CAPTION="yes" SHOWINTASKBAR="yes" SINGLEINSTANCE="no" SYSMENU="yes" SCROLL="no" WINDOWSTATE="normal" />'
         );
       }
+      // HTA mouse-event shim (uses exposed handlers; no MSPointer events).
+      const htaMouseShim = "\t<script>(function(){var c=document.querySelector('canvas');if(!c||!window.fluidPointerDown)return;var down=false;function e(ev){ev=ev||window.event;return {clientX:ev.clientX,clientY:ev.clientY,pointerId:'mouse'};}c.onmousedown=function(ev){down=true;window.fluidPointerDown(e(ev));};c.onmousemove=function(ev){if(!down)return;window.fluidPointerMove(e(ev));};document.onmouseup=function(ev){if(!down)return;down=false;window.fluidPointerUp(e(ev));};}());</script>\n";
+      htaHtml = htaHtml.replace(/<\/body>/i, htaMouseShim + '</body>');
       fs.writeFileSync(path.resolve(outDir, 'fluid.hta'), htaHtml, 'utf8');
     }
 
