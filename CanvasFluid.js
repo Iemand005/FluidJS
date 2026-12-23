@@ -1,5 +1,7 @@
 
 const GRID = 96, PASSES = 24, SWIRL = 0.15, FADE = 0.99;
+const DYE = 2;   // colour cells per velocity cell: 1 = fastest, 3 = sharpest
+const GLOW = 0.15;
 
 class ColorFluid extends DyedFluid {
 }
