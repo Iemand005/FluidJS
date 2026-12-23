@@ -80,7 +80,7 @@ window.addEventListener("mouseup", function() {
 renderer.fluid.u.fill(1);
 renderer.fluid.v.fill(0);
 
-const dt = 1 / 60;
+const dt = 1 / 30;
 let accumulator = 0;
 let lastTime = performance.now();
 
