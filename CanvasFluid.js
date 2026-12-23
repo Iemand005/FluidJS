@@ -47,7 +47,7 @@ let last = {x:0, y:0};
 
 /** @param {MouseEvent} ev */
 function onMouseMove(ev) {
-	console.log(ev);
+	// console.log(ev);
 
 	const x = ev.clientX
 	const y = ev.clientY
