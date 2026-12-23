@@ -182,6 +182,9 @@ class Fluid {
 		;[this.v, this.nextV] = [nextV, v]
 
 		this.diffuseVelocity();
+
+		this.calculateDivergence();
+		this.solvePressure(40);
 		this.projectVelocity();
 	}
 
