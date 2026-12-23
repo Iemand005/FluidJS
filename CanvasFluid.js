@@ -1,3 +1,5 @@
+// import DyedFluid = require("./Fluid");
+
 // Load after Fluid.js and Graphics2D. Fluid.js stays unchanged.
 const GRID = 96, PASSES = 24, SWIRL = 0.15, FADE = 0.99;
 const DYE = 2;   // colour cells per velocity cell: 1 = fastest, 3 = sharpest
@@ -30,22 +32,7 @@ class ColorFluid extends DyedFluid {
 		for (let n = 0; n < PASSES; n++) this.jacobiStep();
 	}
 
-	// swirl boost (vorticity confinement)
-	swirl() {
-		const { u, v, curl: c, W, H } = this;
-		for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
-			const i = y * W + x;
-			c[i] = (v[i + 1] - v[i - 1] - u[i + W] + u[i - W]) / 2;
-		}
-		for (let y = 2; y < H - 2; y++) for (let x = 2; x < W - 2; x++) {
-			const i = y * W + x;
-			const gx = (Math.abs(c[i + 1]) - Math.abs(c[i - 1])) / 2;
-			const gy = (Math.abs(c[i + W]) - Math.abs(c[i - W])) / 2;
-			const k = SWIRL * c[i] / (Math.hypot(gx, gy) + 1e-5);
-			u[i] += gy * k;
-			v[i] -= gx * k;
-		}
-	}
+	
 
 	step() {
 		this.swirl();
@@ -125,10 +112,6 @@ class ColorFluid extends DyedFluid {
 }
 
 class FluidRenderer extends Graphics2D {
-
-	/** @type {ColorFluid} */
-	fluid;
-
 	constructor() {
 		super();
 		this.small = document.createElement("canvas");
@@ -137,7 +120,7 @@ class FluidRenderer extends Graphics2D {
 			position: "fixed", left: "0", top: "0", width: "100%", height: "100%",
 			touchAction: "none", background: "#000"
 		});
-		/** @type {ColorFluid} */
+		/** @type {DyedFluid} */
 		//@ts-ignore
 		this.fluid = undefined;
 		this.resize();
@@ -155,8 +138,8 @@ class FluidRenderer extends Graphics2D {
 		const w = Math.round(GRID * Math.min(sw / short, 2.5));
 		const h = Math.round(GRID * Math.min(sh / short, 2.5));
 		if (this.fluid && this.fluid.W === w && this.fluid.H === h) return 1;
-		/** @type {ColorFluid} */
-		this.fluid = new ColorFluid(w, h);
+		/** @type {DyedFluid} */
+		this.fluid = new DyedFluid(w, h);
 		this.small.width = w * DYE;
 		this.small.height = h * DYE;
 		this.imageData = this.smallCtx.createImageData(w * DYE, h * DYE);
