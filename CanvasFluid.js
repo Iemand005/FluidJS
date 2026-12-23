@@ -81,6 +81,9 @@ window.addEventListener("mouseup", function() {
 	window.removeEventListener("mousemove", onMouseMove);
 });
 
+renderer.fluid.u.fill(1);
+renderer.fluid.v.fill(0);
+
 function render() {
 	// process.stdout.write('\x1b[H')
 	// console.clear()
