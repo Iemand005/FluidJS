@@ -120,9 +120,8 @@ class FluidRenderer extends Graphics2D {
 			position: "fixed", left: "0", top: "0", width: "100%", height: "100%",
 			touchAction: "none", background: "#000"
 		});
-		/** @type {DyedFluid} */
-		//@ts-ignore
-		this.fluid = undefined;
+		/** @type {ColorFluid} */
+		this.fluid = new ColorFluid(1, 1);
 		this.resize();
 	}
 
@@ -138,8 +137,7 @@ class FluidRenderer extends Graphics2D {
 		const w = Math.round(GRID * Math.min(sw / short, 2.5));
 		const h = Math.round(GRID * Math.min(sh / short, 2.5));
 		if (this.fluid && this.fluid.W === w && this.fluid.H === h) return 1;
-		/** @type {DyedFluid} */
-		this.fluid = new DyedFluid(w, h);
+		this.fluid = new ColorFluid(w, h);
 		this.small.width = w * DYE;
 		this.small.height = h * DYE;
 		this.imageData = this.smallCtx.createImageData(w * DYE, h * DYE);
@@ -147,7 +145,7 @@ class FluidRenderer extends Graphics2D {
 	}
 
 	draw() {
-		const {  } = this.fluid;
+		const { rgb } = this.fluid;
 		const W = this.fluid.W * DYE, H = this.fluid.H * DYE;
 		const [r, g, b] = rgb;
 		const px = this.imageData.data;
@@ -221,7 +219,7 @@ canvas.addEventListener("pointermove", (ev) => {
 });
 
 for (const type of ["pointerup", "pointercancel"])
-	canvas.addEventListener(type, (ev) => pointers.delete(ev.pointerId));
+	canvas.addEventListener(type, (ev) => pointers.delete(/** @type {PointerEvent} */ (ev).pointerId));
 
 const dt = 1 / 30;
 let accumulator = 0;
