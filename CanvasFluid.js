@@ -32,7 +32,7 @@ class ColorFluid extends Fluid {
 
 	// swirl boost (vorticity confinement)
 	swirl() {
-		const { u, v, curl: c, W, H } = this;
+		const { u, v, curl: c, W } = this;
 		this.forEach((x, y, i) => {
 			c[i] = (v[i + 1] - v[i - 1] - u[i + W] + u[i - W]) / 2;
 		});
