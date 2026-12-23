@@ -9,9 +9,7 @@ process.stdout.write('\x1b[?1002h\x1b[?1006h')
 process.stdout.write('\x1b[?25l')
 
 function resize() {
-	fluid.W = process.stdout.columns
-	fluid.H = process.stdout.rows - 1
-	fluid.resize(fluid.W, fluid.H)
+	fluid.resize(process.stdout.columns, process.stdout.rows - 1)
 }
 
 function render() {
