@@ -58,13 +58,19 @@ class Fluid {
 		for (let y = 0; y < this.H; y++) {
 			for (let x = 0; x < this.W; x++) {
 				const i = y * this.W + x;
-				const left = u[i - 1];
-				const right = u[i + 1];
-				const top = u[i - this.W];
-				const bottom = u[i + this.W];
+				const uleft = u[i - 1];
+				const uright = u[i + 1];
+				const utop = u[i - this.W];
+				const ubottom = u[i + this.W];
 
-				const a = (left + right + top + bottom) / 4;
-				this.nextU[i] = u[i] + (a - u[i]) * .1;
+				const ua = (uleft + uright + utop + ubottom) / 4;
+				this.nextU[i] = u[i] + (ua - u[i]) * .1;
+
+				const vtop = u[i - this.W];
+				const vbottom = u[i + this.W];
+
+				const va = (uleft + uright + vtop + vbottom) / 4;
+				this.nextU[i] = v[i] + (va - v[i]) * .1;
 			}
 		}
 		;[this.u, this.nextU] = [this.nextU, u]
