@@ -1,3 +1,5 @@
+export {};
+
 declare global {
-    var Fluid: typeof import('./Fluid').Fluid
+    var Fluid: typeof import('./Fluid');
 }

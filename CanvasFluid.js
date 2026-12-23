@@ -1,13 +1,15 @@
 // Load after Fluid.js and Graphics2D. Fluid.js stays unchanged.
 const GRID = 128, SCALE = 5, PASSES = 24, SWIRL = 0.15, FADE = 0.99;
+const DYE = 2;   // colour cells per velocity cell: 1 = fastest, 3 = sharpest
+const GLOW = 0.15;
 
 class ColorFluid extends Fluid {
 	constructor(w, h) {
 		super(w, h);
-		const make = () => new Float32Array(w * h);
+		const make = () => new Float32Array(w * DYE * h * DYE);
 		this.rgb = [make(), make(), make()];
 		this.spare = [make(), make(), make()];
-		this.curl = make();
+		this.curl = new Float32Array(w * h);
 	}
 
 	// replaces diffusion (it blurred the swirls): just stop flow through walls
@@ -44,29 +46,46 @@ class ColorFluid extends Fluid {
 	step() {
 		this.swirl();
 		super.step();
-		// carry the three colours along the new velocity
-		const { u, v, rgb, spare } = this;
-		this.forEach((x, y, i) => {
-			const fx = x - this.sample(u, x - u[i] / 2, y - v[i] / 2);
-			const fy = y - this.sample(v, x - u[i] / 2, y - v[i] / 2);
-			for (let c = 0; c < 3; c++) spare[c][i] = this.sample(rgb[c], fx, fy) * FADE;
-		});
+		this.moveDye();
+	}
+
+	// carry the colours on the fine grid; the blend is written out for speed
+	moveDye() {
+		const { u, v, W, H, rgb, spare } = this;
+		const w = W * DYE, h = H * DYE;
+		const [r, g, b] = rgb, [nr, ng, nb] = spare;
+		for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) {
+			const vx = (x + 0.5) / DYE - 0.5, vy = (y + 0.5) / DYE - 0.5;
+			const fx = Math.max(0, Math.min(w - 1.001, x - this.sample(u, vx, vy) * DYE));
+			const fy = Math.max(0, Math.min(h - 1.001, y - this.sample(v, vx, vy) * DYE));
+			const x0 = fx | 0, y0 = fy | 0, s = fx - x0, t = fy - y0;
+			const p = y0 * w + x0;
+			const a = (1 - s) * (1 - t) * FADE, c = s * (1 - t) * FADE;
+			const d = (1 - s) * t * FADE, e = s * t * FADE;
+			nr[i] = r[p] * a + r[p + 1] * c + r[p + w] * d + r[p + w + 1] * e;
+			ng[i] = g[p] * a + g[p + 1] * c + g[p + w] * d + g[p + w + 1] * e;
+			nb[i] = b[p] * a + b[p + 1] * c + b[p + w] * d + b[p + w + 1] * e;
+		}
 		[this.rgb, this.spare] = [spare, rgb];
 	}
 
-	// soft round brush
-	splat(x, y, dx, dy, color, radius = 4) {
+	// soft round brush (x, y, radius in velocity cells)
+	splat(x, y, dx, dy, color, radius = 3) {
+		this.brush(x, y, radius, this.W, this.H, (i, k) => {
+			this.u[i] += dx * k;
+			this.v[i] += dy * k;
+		});
+		this.brush(x * DYE, y * DYE, radius * DYE, this.W * DYE, this.H * DYE, (i, k) => {
+			for (let c = 0; c < 3; c++)
+				this.rgb[c][i] = Math.min(2, this.rgb[c][i] + color[c] * k);
+		});
+	}
+
+	brush(x, y, radius, w, h, paint) {
 		const r = radius * 2;
-		for (let cy = Math.floor(y - r); cy <= y + r; cy++)
-			for (let cx = Math.floor(x - r); cx <= x + r; cx++) {
-				if (!this.isInBounds(cx, cy)) continue;
-				const k = Math.exp(-((cx - x) ** 2 + (cy - y) ** 2) / (radius * radius));
-				const i = cy * this.W + cx;
-				this.u[i] += dx * k;
-				this.v[i] += dy * k;
-				for (let c = 0; c < 3; c++)
-					this.rgb[c][i] = Math.min(2, this.rgb[c][i] + color[c] * k);
-			}
+		for (let cy = Math.max(0, Math.floor(y - r)); cy <= Math.min(h - 1, y + r); cy++)
+			for (let cx = Math.max(0, Math.floor(x - r)); cx <= Math.min(w - 1, x + r); cx++)
+				paint(cy * w + cx, Math.exp(-((cx - x) ** 2 + (cy - y) ** 2) / (radius * radius)));
 	}
 }
 
@@ -75,10 +94,10 @@ class FluidRenderer extends Graphics2D {
 		super();
 		this.fluid = new ColorFluid(width, height);
 		this.small = document.createElement("canvas");
-		this.small.width = width;
-		this.small.height = height;
+		this.small.width = width * DYE;
+		this.small.height = height * DYE;
 		this.smallCtx = this.small.getContext("2d");
-		this.imageData = this.smallCtx.createImageData(width, height);
+		this.imageData = this.smallCtx.createImageData(width * DYE, height * DYE);
 		this.canvas.width = width * scale;
 		this.canvas.height = height * scale;
 		Object.assign(this.canvas.style, {
@@ -88,7 +107,8 @@ class FluidRenderer extends Graphics2D {
 	}
 
 	draw() {
-		const { W, H, rgb } = this.fluid;
+		const { rgb } = this.fluid;
+		const W = this.fluid.W * DYE, H = this.fluid.H * DYE;
 		const [r, g, b] = rgb;
 		const px = this.imageData.data;
 		const lum = (i) => r[i] + g[i] + b[i];
@@ -109,8 +129,8 @@ class FluidRenderer extends Graphics2D {
 		ctx.filter = "none";
 		ctx.drawImage(this.small, 0, 0, canvas.width, canvas.height);
 		ctx.globalCompositeOperation = "lighter";   // glow
-		ctx.filter = "blur(14px)";
-		ctx.globalAlpha = 0.5;
+		ctx.filter = "blur(8px)";
+		ctx.globalAlpha = GLOW;
 		ctx.drawImage(this.small, 0, 0, canvas.width, canvas.height);
 		ctx.globalAlpha = 1;
 		ctx.filter = "none";
