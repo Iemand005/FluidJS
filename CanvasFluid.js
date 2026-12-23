@@ -1,114 +1,7 @@
-// import DyedFluid = require("./Fluid");
 
-// Load after Fluid.js and Graphics2D. Fluid.js stays unchanged.
 const GRID = 96, PASSES = 24, SWIRL = 0.15, FADE = 0.99;
-const DYE = 2;   // colour cells per velocity cell: 1 = fastest, 3 = sharpest
-const GLOW = 0.15;
 
 class ColorFluid extends DyedFluid {
-	/**
-	 * @param {number} w
-	 * @param {number} h
-	 */
-	constructor(w, h) {
-		super(w, h);
-		const make = () => new Float32Array(w * DYE * h * DYE);
-		this.rgb = [make(), make(), make()];
-		this.spare = [make(), make(), make()];
-		this.curl = new Float32Array(w * h);
-	}
-
-	// replaces diffusion (it blurred the swirls): just stop flow through walls
-	diffuseVelocity() {
-		this.forEach((x, y, i) => {
-			if (x === 0 || x === this.W - 1) this.u[i] = 0;
-			if (y === 0 || y === this.H - 1) this.v[i] = 0;
-		});
-	}
-
-	// fewer passes, starting from last step's answer
-	solvePressure() {
-		for (let i = 0; i < this.pressure.length; i++) this.pressure[i] *= 0.8;
-		for (let n = 0; n < PASSES; n++) this.jacobiStep();
-	}
-
-	
-
-	step() {
-		this.swirl();
-		this.advect();
-		this.diffuseVelocity();
-		this.calculateDivergence();
-		this.solvePressure();
-		this.projectVelocity();
-		this.moveDye();
-	}
-
-	advect() {
-		const { u, v, nextU, nextV } = this;
-		this.forEach((x, y, i) => {
-			const mx = x - u[i] * 0.5, my = y - v[i] * 0.5;
-			const fx = x - this.sample(u, mx, my);
-			const fy = y - this.sample(v, mx, my);
-			nextU[i] = this.sample(u, fx, fy) * 0.999;
-			nextV[i] = this.sample(v, fx, fy) * 0.999;
-		});
-		this.u = nextU; this.nextU = u;
-		this.v = nextV; this.nextV = v;
-	}
-
-	// carry the colours on the fine grid; the blend is written out for speed
-	moveDye() {
-		const { u, v, W, H, rgb, spare } = this;
-		const w = W * DYE, h = H * DYE;
-		const [r, g, b] = rgb, [nr, ng, nb] = spare;
-		const maxX = w - 1.001, maxY = h - 1.001;
-
-		for (let y = 0, i = 0; y < h; y++) {
-			const vy = Math.max(0, Math.min(H - 1.001, (y + 0.5) / DYE - 0.5));
-			const j = vy | 0, tv = vy - j, row = j * W;
-
-			for (let x = 0; x < w; x++, i++) {
-				const vx = Math.max(0, Math.min(W - 1.001, (x + 0.5) / DYE - 0.5));
-				const k = vx | 0, sv = vx - k, q = row + k;
-				const wa = (1 - sv) * (1 - tv), wb = sv * (1 - tv);
-				const wc = (1 - sv) * tv, wd = sv * tv;
-
-				let fx = x - (u[q] * wa + u[q + 1] * wb + u[q + W] * wc + u[q + W + 1] * wd) * DYE;
-				let fy = y - (v[q] * wa + v[q + 1] * wb + v[q + W] * wc + v[q + W + 1] * wd) * DYE;
-				fx = fx < 0 ? 0 : fx > maxX ? maxX : fx;
-				fy = fy < 0 ? 0 : fy > maxY ? maxY : fy;
-
-				const x0 = fx | 0, y0 = fy | 0, s = fx - x0, t = fy - y0;
-				const p = y0 * w + x0;
-				const a = (1 - s) * (1 - t) * FADE, c = s * (1 - t) * FADE;
-				const d = (1 - s) * t * FADE, e = s * t * FADE;
-				nr[i] = r[p] * a + r[p + 1] * c + r[p + w] * d + r[p + w + 1] * e;
-				ng[i] = g[p] * a + g[p + 1] * c + g[p + w] * d + g[p + w + 1] * e;
-				nb[i] = b[p] * a + b[p + 1] * c + b[p + w] * d + b[p + w + 1] * e;
-			}
-		}
-		[this.rgb, this.spare] = [spare, rgb];
-	}
-
-	// soft round brush (x, y, radius in velocity cells)
-	splat(x, y, dx, dy, color, radius = 6) {
-		this.brush(x, y, radius, this.W, this.H, (i, k) => {
-			this.u[i] += dx * k;
-			this.v[i] += dy * k;
-		});
-		this.brush(x * DYE, y * DYE, radius * DYE, this.W * DYE, this.H * DYE, (i, k) => {
-			for (let c = 0; c < 3; c++)
-				this.rgb[c][i] = Math.min(2, this.rgb[c][i] + color[c] * k);
-		});
-	}
-
-	brush(x, y, radius, w, h, paint) {
-		const r = radius * 2;
-		for (let cy = Math.max(0, Math.floor(y - r)); cy <= Math.min(h - 1, y + r); cy++)
-			for (let cx = Math.max(0, Math.floor(x - r)); cx <= Math.min(w - 1, x + r); cx++)
-				paint(cy * w + cx, Math.exp(-((cx - x) ** 2 + (cy - y) ** 2) / (radius * radius)));
-	}
 }
 
 class FluidRenderer extends Graphics2D {
@@ -145,9 +38,9 @@ class FluidRenderer extends Graphics2D {
 	}
 
 	draw() {
-		const { rgb } = this.fluid;
+		const { dye } = this.fluid;
 		const W = this.fluid.W * DYE, H = this.fluid.H * DYE;
-		const [r, g, b] = rgb;
+		const [r, g, b] = dye;
 		const px = this.imageData.data;
 		const lum = (i) => r[i] + g[i] + b[i];
 		for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
