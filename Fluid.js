@@ -216,6 +216,14 @@ class DyedFluid extends Fluid {
 		this.moveDye();
 	}
 
+	/**
+	 * @param {number} x
+	 * @param {number} y
+	 * @param {number} dx
+	 * @param {number} dy
+	 * @param {number} color
+	 * @param {number} radius
+	 */
 	splat(x, y, dx, dy, color, radius = 6) {
 		const { W, H, scale } = this;
 		this.brush(x, y, radius, W, H, (i, k) => {
@@ -228,9 +236,14 @@ class DyedFluid extends Fluid {
 		});
 	}
 
-	/((
-		
-	))
+	/**
+	 * @param {number} x
+	 * @param {number} y
+	 * @param {number} radius
+	 * @param {number} w
+	 * @param {number} h
+	 * @param {number} paint
+	 */
 	brush(x, y, radius, w, h, paint) {
 		const r = radius * 2;
 		for (let cy = Math.max(0, Math.floor(y - r)); cy <= Math.min(h - 1, y + r); cy++)
