@@ -1,15 +1,19 @@
 const lerp = (a, b, s) => a + (b - a) * s
 
 class Fluid {
-	constructor(W, H) {
-		this.W = W
-		this.H = H
-		this.ink = new Float32Array(W * H)
-		this.next = new Float32Array(W * H)
-		this.u = new Float32Array(W * H)
-		this.v = new Float32Array(W * H)
-		this.nextU = new Float32Array(W * H)
-		this.nextV = new Float32Array(W * H)
+	/**
+	 * @param {number} w
+	 * @param {number} h
+	 */
+	constructor(w, h) {
+		this.W = w
+		this.H = h
+		this.ink = new Float32Array(w * h)
+		this.next = new Float32Array(w * h)
+		this.u = new Float32Array(w * h)
+		this.v = new Float32Array(w * h)
+		this.nextU = new Float32Array(w * h)
+		this.nextV = new Float32Array(w * h)
 	}
 
 	/**
