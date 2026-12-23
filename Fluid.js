@@ -58,8 +58,14 @@ class Fluid {
 		for (let y = 0; y < H; y++) {
 			for (let x = 0; x < W; x++) {
 				const me = y * W + x
-				const fromX = x - u[me]
-				const fromY = y - v[me]
+				const midX = x - u[me] * 0.5;
+				const midY = y - v[me] * 0.5;
+
+				const midU = this.sample(u, midX, midY);
+				const midV = this.sample(v, midX, midY);
+
+				const fromX = x - midU;
+				const fromY = y - midV;
 
 				next[me] = this.sample(ink, fromX, fromY) * 0.95;
 				nextU[me] = this.sample(u, fromX, fromY) * 0.95;
