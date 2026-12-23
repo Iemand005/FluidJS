@@ -79,6 +79,13 @@ if (typeof Array.from !== 'function') {
     return result;
   };
 }
+if (typeof Float32Array === "undefined") {
+  window.Float32Array = function(size) {
+    var array = new Array(size);
+    for (var i = 0; i < size; i++) array[i] = 0;
+    return array;
+  };
+}
 `;
 
 const combined = scripts.map((src) => {
