@@ -209,6 +209,7 @@ class DyedFluid extends Fluid {
 		const make = () => new Float32Array(width * scale * height * scale);
 		this.dye = Array.from({ length: channels }, make);
 		this.spare = Array.from({ length: channels }, make);
+		this.curl = this.makeArray();
 	}
 
 	step() {
