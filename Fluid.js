@@ -107,6 +107,22 @@ class Fluid {
 		}
 	}
 
+	jacobiStep() {
+		const {pressure} = this;
+		for (let y = 0; y < this.H; y++) {
+			for (let x = 0; x < this.W; x++) {
+				const i = y * this.W + x;
+				const [leftPos, rightPos, topPos, bottomPos] = [i - 1, i + 1, i - this.W, i + this.W];
+				const uleft = x === 0 ? pressure[i] :  pressure[leftPos];
+				const pressureright = x === this.W - 1 ? pressure[i] :  pressure[rightPos];
+				const vtop = y === 0 ? pressure[i] : pressure[topPos];
+				const pressurebottom = y === this.H - 1 ? pressure[i] : pressure[bottomPos];
+
+			}
+		}
+		;[this.pressure, this.nextPressure] = [this.nextPressure, this.pressure]
+	}
+
 	step() {
 		const { W, H, u, v, ink, next, nextU, nextV } = this
 		for (let y = 0; y < H; y++) {
