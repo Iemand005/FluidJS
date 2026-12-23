@@ -1,7 +1,7 @@
 const DyedFluid = require("./Fluid.js")
 
 
-const fluid = new DyedFluid(20, 10)
+const fluid = new DyedFluid(20, 10, 1)
 const { W, H, u, v } = fluid
 
 process.stdin.setRawMode(true)
