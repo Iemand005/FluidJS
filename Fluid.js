@@ -54,7 +54,7 @@ class Fluid {
 	}
 
 	diffuseVelocity() {
-		const diffusionCoefficient = 0.1;
+		const diffusionCoefficient = 0.9;
 		const { u, v } = this;
 		for (let y = 0; y < this.H; y++) {
 			for (let x = 0; x < this.W; x++) {
