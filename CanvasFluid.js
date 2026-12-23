@@ -7,8 +7,10 @@ const renderer = new FluidRenderer();
 /** @type {{ x: number; y: number; } | null} */
 let last = null;
 
+/** @param {MouseEvent} ev */
 function onMouseMove(ev) {
-	console.log(ev)
+	console.log(ev);
+	last = { x: ev.clientX, y: ev.clientY };
 }
 
 /** @type {HTMLCanvasElement} */
