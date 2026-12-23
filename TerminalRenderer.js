@@ -1,5 +1,6 @@
 const DyedFluid = require("./Fluid.js")
 
+class TerminalRenderer
 
 const fluid = new DyedFluid(20, 10, 1)
 const { W, H, u, v } = fluid
