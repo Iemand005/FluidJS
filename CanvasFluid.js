@@ -53,37 +53,37 @@ class ColorFluid extends Fluid {
 
 	// carry the colours on the fine grid; the blend is written out for speed
 	moveDye() {
-	const { u, v, W, H, rgb, spare } = this;
-	const w = W * DYE, h = H * DYE;
-	const [r, g, b] = rgb, [nr, ng, nb] = spare;
-	const maxX = w - 1.001, maxY = h - 1.001;
+		const { u, v, W, H, rgb, spare } = this;
+		const w = W * DYE, h = H * DYE;
+		const [r, g, b] = rgb, [nr, ng, nb] = spare;
+		const maxX = w - 1.001, maxY = h - 1.001;
 
-	for (let y = 0, i = 0; y < h; y++) {
-		const vy = Math.max(0, Math.min(H - 1.001, (y + 0.5) / DYE - 0.5));
-		const j = vy | 0, tv = vy - j, row = j * W;
+		for (let y = 0, i = 0; y < h; y++) {
+			const vy = Math.max(0, Math.min(H - 1.001, (y + 0.5) / DYE - 0.5));
+			const j = vy | 0, tv = vy - j, row = j * W;
 
-		for (let x = 0; x < w; x++, i++) {
-			const vx = Math.max(0, Math.min(W - 1.001, (x + 0.5) / DYE - 0.5));
-			const k = vx | 0, sv = vx - k, q = row + k;
-			const wa = (1 - sv) * (1 - tv), wb = sv * (1 - tv);
-			const wc = (1 - sv) * tv, wd = sv * tv;
+			for (let x = 0; x < w; x++, i++) {
+				const vx = Math.max(0, Math.min(W - 1.001, (x + 0.5) / DYE - 0.5));
+				const k = vx | 0, sv = vx - k, q = row + k;
+				const wa = (1 - sv) * (1 - tv), wb = sv * (1 - tv);
+				const wc = (1 - sv) * tv, wd = sv * tv;
 
-			let fx = x - (u[q] * wa + u[q + 1] * wb + u[q + W] * wc + u[q + W + 1] * wd) * DYE;
-			let fy = y - (v[q] * wa + v[q + 1] * wb + v[q + W] * wc + v[q + W + 1] * wd) * DYE;
-			fx = fx < 0 ? 0 : fx > maxX ? maxX : fx;
-			fy = fy < 0 ? 0 : fy > maxY ? maxY : fy;
+				let fx = x - (u[q] * wa + u[q + 1] * wb + u[q + W] * wc + u[q + W + 1] * wd) * DYE;
+				let fy = y - (v[q] * wa + v[q + 1] * wb + v[q + W] * wc + v[q + W + 1] * wd) * DYE;
+				fx = fx < 0 ? 0 : fx > maxX ? maxX : fx;
+				fy = fy < 0 ? 0 : fy > maxY ? maxY : fy;
 
-			const x0 = fx | 0, y0 = fy | 0, s = fx - x0, t = fy - y0;
-			const p = y0 * w + x0;
-			const a = (1 - s) * (1 - t) * FADE, c = s * (1 - t) * FADE;
-			const d = (1 - s) * t * FADE, e = s * t * FADE;
-			nr[i] = r[p] * a + r[p + 1] * c + r[p + w] * d + r[p + w + 1] * e;
-			ng[i] = g[p] * a + g[p + 1] * c + g[p + w] * d + g[p + w + 1] * e;
-			nb[i] = b[p] * a + b[p + 1] * c + b[p + w] * d + b[p + w + 1] * e;
+				const x0 = fx | 0, y0 = fy | 0, s = fx - x0, t = fy - y0;
+				const p = y0 * w + x0;
+				const a = (1 - s) * (1 - t) * FADE, c = s * (1 - t) * FADE;
+				const d = (1 - s) * t * FADE, e = s * t * FADE;
+				nr[i] = r[p] * a + r[p + 1] * c + r[p + w] * d + r[p + w + 1] * e;
+				ng[i] = g[p] * a + g[p + 1] * c + g[p + w] * d + g[p + w + 1] * e;
+				nb[i] = b[p] * a + b[p + 1] * c + b[p + w] * d + b[p + w + 1] * e;
+			}
 		}
+		[this.rgb, this.spare] = [spare, rgb];
 	}
-	[this.rgb, this.spare] = [spare, rgb];
-}
 
 	// soft round brush (x, y, radius in velocity cells)
 	splat(x, y, dx, dy, color, radius = 6) {
@@ -192,7 +192,7 @@ let hue = 0;
 const toGrid = (ev) => {
 	const box = canvas.getBoundingClientRect();
 	return [(ev.clientX - box.left) / box.width * renderer.fluid.W,
-		(ev.clientY - box.top) / box.height * renderer.fluid.H];
+	(ev.clientY - box.top) / box.height * renderer.fluid.H];
 };
 const colour = (h) => [0, 2, 4].map((k) => (0.5 + 0.5 * Math.cos(h + k)) ** 2);
 
