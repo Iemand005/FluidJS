@@ -83,24 +83,24 @@ class Fluid {
 			const vright = v[rightPos];
 			const vtop = v[topPos];
 			const vbottom = v[bottomPos];
-	
+
 			const ua = (uleft + uright + utop + ubottom) / 4;
 			this.nextU[i] = u[i] + (ua - u[i]) * this.diffusionCoefficient;
-	
-	
+
+
 			const va = (vleft + vright + vtop + vbottom) / 4;
 			this.nextV[i] = v[i] + (va - v[i]) * this.diffusionCoefficient;
 		});
 
 		;[this.u, this.nextU] = [this.nextU, u]
-		;[this.v, this.nextV] = [this.nextV, v]
+			;[this.v, this.nextV] = [this.nextV, v]
 	}
 
 	calculateDivergence() {
-		const {u, v} = this;
+		const { u, v } = this;
 		this.forEach((x, y, i) => {
-			const uleft = x === 0 ? u[i] :  u[i - 1];
-			const uright = x === this.W - 1 ? u[i] :  u[i + 1];
+			const uleft = x === 0 ? u[i] : u[i - 1];
+			const uright = x === this.W - 1 ? u[i] : u[i + 1];
 			const vtop = y === 0 ? v[i] : v[i - this.W];
 			const vbottom = y === this.H - 1 ? v[i] : v[i + this.W];
 
@@ -109,14 +109,14 @@ class Fluid {
 	}
 
 	jacobiStep() {
-		const {pressure} = this;
+		const { pressure } = this;
 		this.forEach((x, y, i) => {
 			const pLeft = x === 0 ? pressure[i] : pressure[i - 1];
-			const pRight =  x === this.W - 1 ? pressure[i] : pressure[i + 1];
+			const pRight = x === this.W - 1 ? pressure[i] : pressure[i + 1];
 			const pTop = y === 0 ? pressure[i] : pressure[i - this.W];
-			const pBottom =  y === this.H - 1 ? pressure[i] : pressure[i + this.W];
+			const pBottom = y === this.H - 1 ? pressure[i] : pressure[i + this.W];
 
-			this.nextPressure[i] = ((pLeft + pRight + pBottom + pTop) - this.divergence[i])/4
+			this.nextPressure[i] = ((pLeft + pRight + pBottom + pTop) - this.divergence[i]) / 4
 		});
 		;[this.pressure, this.nextPressure] = [this.nextPressure, this.pressure]
 	}
@@ -125,18 +125,18 @@ class Fluid {
 	solvePressure(iterations) {
 		this.pressure.fill(0)
 		for (let i = 0; i < iterations; i++)
-			this.jacobiStep();		
+			this.jacobiStep();
 	}
 
 	projectVelocity() {
-		const {pressure, u, v, nextU, nextV} = this;
+		const { pressure, u, v, nextU, nextV } = this;
 
 		this.forEach((x, y, i) => {
 			const [leftPos, rightPos, topPos, bottomPos] = [i - 1, i + 1, i - this.W, i + this.W];
 			const pLeft = x === 0 ? pressure[i] : pressure[leftPos];
-			const pRight =  x === this.W - 1 ? pressure[i] : pressure[rightPos];
+			const pRight = x === this.W - 1 ? pressure[i] : pressure[rightPos];
 			const pTop = y === 0 ? pressure[i] : pressure[topPos];
-			const pBottom =  y === this.H - 1 ? pressure[i] : pressure[bottomPos];
+			const pBottom = y === this.H - 1 ? pressure[i] : pressure[bottomPos];
 
 			this.nextU[i] = u[i] - ((pRight - pLeft) / 2);
 			this.nextV[i] = v[i] - ((pBottom - pTop) / 2);
@@ -165,8 +165,8 @@ class Fluid {
 			nextV[i] = this.sample(v, fromX, fromY) * 0.999;
 		});
 		;[this.ink, this.next] = [next, ink]
-		;[this.u, this.nextU] = [nextU, u]
-		;[this.v, this.nextV] = [nextV, v]
+			;[this.u, this.nextU] = [nextU, u]
+			;[this.v, this.nextV] = [nextV, v]
 
 		this.diffuseVelocity();
 
@@ -195,5 +195,5 @@ class Fluid {
 }
 
 if (typeof module !== 'undefined') {
-    module.exports = Fluid
+	module.exports = Fluid
 }
