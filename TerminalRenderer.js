@@ -93,4 +93,4 @@ process.stdin.on('data', d => {
 setInterval(() => {
 	fluid.step()
 	render()
-}, 100)
+}, 16)

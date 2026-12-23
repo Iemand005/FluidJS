@@ -53,6 +53,10 @@ class Fluid {
 		return lerp(top, bottom, t);
 	}
 
+	diffuseVelocity(){
+		
+	}
+
 	step() {
 		const { W, H, u, v, ink, next, nextU, nextV } = this
 		for (let y = 0; y < H; y++) {
