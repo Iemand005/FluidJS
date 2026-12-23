@@ -11,10 +11,15 @@ class FluidRenderer extends Graphics2D {
 		super();
 		this.small = document.createElement("canvas");
 		this.smallCtx = this.small.getContext("2d");
-		Object.assign(this.canvas.style, {
-			position: "fixed", left: "0", top: "0", width: "100%", height: "100%",
-			touchAction: "none", background: "#000"
-		});
+		var style = this.canvas.style;
+		style.position = "fixed";
+		style.left = "0";
+		style.top = "0";
+		style.width = "100%";
+		style.height = "100%";
+		style.msTouchAction = "none";
+		style.touchAction = "none";
+		style.background = "#000";
 		/** @type {ColorFluid} */
 		this.fluid = new ColorFluid(1, 1);
 		this.resize();
