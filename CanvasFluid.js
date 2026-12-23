@@ -1,5 +1,5 @@
 // Load after Fluid.js and Graphics2D. Fluid.js stays unchanged.
-const GRID = 128, SCALE = 5, PASSES = 24, SWIRL = 0.15, FADE = 0.99;
+const GRID = 96, PASSES = 24, SWIRL = 0.15, FADE = 0.99;
 const DYE = 2;   // colour cells per velocity cell: 1 = fastest, 3 = sharpest
 const GLOW = 0.15;
 
@@ -70,7 +70,7 @@ class ColorFluid extends Fluid {
 	}
 
 	// soft round brush (x, y, radius in velocity cells)
-	splat(x, y, dx, dy, color, radius = 7) {
+	splat(x, y, dx, dy, color, radius = 6) {
 		this.brush(x, y, radius, this.W, this.H, (i, k) => {
 			this.u[i] += dx * k;
 			this.v[i] += dy * k;
@@ -90,20 +90,30 @@ class ColorFluid extends Fluid {
 }
 
 class FluidRenderer extends Graphics2D {
-	constructor(width, height, scale) {
+	constructor() {
 		super();
-		this.fluid = new ColorFluid(width, height);
 		this.small = document.createElement("canvas");
-		this.small.width = width * DYE;
-		this.small.height = height * DYE;
 		this.smallCtx = this.small.getContext("2d");
-		this.imageData = this.smallCtx.createImageData(width * DYE, height * DYE);
-		this.canvas.width = width * scale;
-		this.canvas.height = height * scale;
 		Object.assign(this.canvas.style, {
-			width: width * scale + "px", maxWidth: "100%",
-			aspectRatio: `${width} / ${height}`, touchAction: "none", background: "#000"
+			position: "fixed", left: "0", top: "0", width: "100%", height: "100%",
+			touchAction: "none", background: "#000"
 		});
+		this.resize();
+	}
+
+	// match the window's shape; the picture restarts when the grid changes
+	resize() {
+		const sw = Math.max(1, window.innerWidth), sh = Math.max(1, window.innerHeight);
+		this.canvas.width = sw;
+		this.canvas.height = sh;
+		const short = Math.min(sw, sh);
+		const w = Math.round(GRID * Math.min(sw / short, 2.5));
+		const h = Math.round(GRID * Math.min(sh / short, 2.5));
+		if (this.fluid && this.fluid.W === w && this.fluid.H === h) return;
+		this.fluid = new ColorFluid(w, h);
+		this.small.width = w * DYE;
+		this.small.height = h * DYE;
+		this.imageData = this.smallCtx.createImageData(w * DYE, h * DYE);
 	}
 
 	draw() {
@@ -137,16 +147,24 @@ class FluidRenderer extends Graphics2D {
 	}
 }
 
-const renderer = new FluidRenderer(GRID, GRID, SCALE);
+const renderer = new FluidRenderer();
 const canvas = renderer.canvas;
+document.body.style.margin = "0";
 document.body.appendChild(canvas);
+
+let resizeTimer;
+window.addEventListener("resize", () => {
+	clearTimeout(resizeTimer);
+	resizeTimer = setTimeout(() => renderer.resize(), 200);
+});
 
 const pointers = new Map();   // one entry per finger or mouse
 let hue = 0;
 
 const toGrid = (ev) => {
 	const box = canvas.getBoundingClientRect();
-	return [(ev.clientX - box.left) / box.width * GRID, (ev.clientY - box.top) / box.height * GRID];
+	return [(ev.clientX - box.left) / box.width * renderer.fluid.W,
+		(ev.clientY - box.top) / box.height * renderer.fluid.H];
 };
 const colour = (h) => [0, 2, 4].map((k) => (0.5 + 0.5 * Math.cos(h + k)) ** 2);
 
