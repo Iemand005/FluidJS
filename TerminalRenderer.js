@@ -37,12 +37,12 @@ function manhattan2D(x1, y1, x2, y2) {
 }
 
 function draw() {
-	const { W, H, ink } = fluid;
+	const { W, H, dye } = fluid;
 	let line = ''
 	for (let y = 0; y < H; y++) {
 		for (let x = 0; x < W; x++) {
 			const shades = ' .:-=+*#%@'
-			line += shades[Math.round(ink[y * W + x] * 9)]
+			line += shades[Math.round(dye[0][y * W + x] * 9)]
 		}
 		line += '\n'
 	}
