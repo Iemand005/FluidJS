@@ -52,7 +52,36 @@ if (scripts.length === 0) {
 console.log('Bundling scripts in order:');
 scripts.forEach((s) => console.log(' - ' + s));
 
-const combined = scripts.map((src) => {
+const polyfill = `// ---- IE11 polyfills ----
+if (typeof Math.hypot !== 'function') {
+  Math.hypot = function () {
+    var sum = 0;
+    var i = 0;
+    for (i = 0; i < arguments.length; i++) {
+      var n = Number(arguments[i]);
+      if (n === Infinity || n === -Infinity) return Infinity;
+      sum += n * n;
+    }
+    return Math.sqrt(sum);
+  };
+}
+if (typeof Array.from !== 'function') {
+  Array.from = function (arrayLike, mapFn, thisArg) {
+    if (arrayLike == null) throw new TypeError('Array.from requires an array-like object');
+    var list = Object(arrayLike);
+    var len = Number(list.length) || 0;
+    var result = new Array(len);
+    var i = 0;
+    for (i = 0; i < len; i++) {
+      var value = list[i];
+      result[i] = mapFn ? mapFn.call(thisArg, value, i) : value;
+    }
+    return result;
+  };
+}
+`;
+
+const combined = polyfill + scripts.map((src) => {
   const abs = path.resolve(root, src);
   if (!fs.existsSync(abs)) {
     throw new Error('Script not found: ' + src);
