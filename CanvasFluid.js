@@ -61,6 +61,7 @@ function onMouseMove(ev) {
 			renderer.fluid.u[i] = (x - last.x)* 100
 			renderer.fluid.v[i] = (y - last.y)* 100
 		}
+		
 console.log(
     Math.max(...renderer.fluid.u),
     Math.min(...renderer.fluid.u),
