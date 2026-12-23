@@ -131,19 +131,16 @@ class Fluid {
 	projectVelocity() {
 		const {pressure, u, v, nextU, nextV} = this;
 
-		for (let y = 0; y < this.H; y++) {
-			for (let x = 0; x < this.W; x++) {
-				const i = y * this.W + x;
-				const [leftPos, rightPos, topPos, bottomPos] = [i - 1, i + 1, i - this.W, i + this.W];
-				const pLeft = x === 0 ? pressure[i] : pressure[leftPos];
-				const pRight =  x === this.W - 1 ? pressure[i] : pressure[rightPos];
-				const pTop = y === 0 ? pressure[i] : pressure[topPos];
-				const pBottom =  y === this.H - 1 ? pressure[i] : pressure[bottomPos];
+		this.forEach((x, y, i) => {
+			const [leftPos, rightPos, topPos, bottomPos] = [i - 1, i + 1, i - this.W, i + this.W];
+			const pLeft = x === 0 ? pressure[i] : pressure[leftPos];
+			const pRight =  x === this.W - 1 ? pressure[i] : pressure[rightPos];
+			const pTop = y === 0 ? pressure[i] : pressure[topPos];
+			const pBottom =  y === this.H - 1 ? pressure[i] : pressure[bottomPos];
 
-				this.nextU[i] = u[i] - ((pRight - pLeft) / 2);
-				this.nextV[i] = v[i] - ((pBottom - pTop) / 2);
-			}
-		}
+			this.nextU[i] = u[i] - ((pRight - pLeft) / 2);
+			this.nextV[i] = v[i] - ((pBottom - pTop) / 2);
+		});
 
 		;[this.u, this.nextU] = [nextU, u];
 		;[this.v, this.nextV] = [nextV, v];
@@ -153,23 +150,20 @@ class Fluid {
 
 	step() {
 		const { W, H, u, v, ink, next, nextU, nextV } = this
-		for (let y = 0; y < H; y++) {
-			for (let x = 0; x < W; x++) {
-				const me = y * W + x
-				const midX = x - u[me] * 0.5;
-				const midY = y - v[me] * 0.5;
+		this.forEach((x, y, i) => {
+			const midX = x - u[i] * 0.5;
+			const midY = y - v[i] * 0.5;
 
-				const midU = this.sample(u, midX, midY);
-				const midV = this.sample(v, midX, midY);
+			const midU = this.sample(u, midX, midY);
+			const midV = this.sample(v, midX, midY);
 
-				const fromX = x - midU;
-				const fromY = y - midV;
+			const fromX = x - midU;
+			const fromY = y - midV;
 
-				next[me] = this.sample(ink, fromX, fromY) * 0.999;
-				nextU[me] = this.sample(u, fromX, fromY) * 0.999;
-				nextV[me] = this.sample(v, fromX, fromY) * 0.999;
-			}
-		}
+			next[i] = this.sample(ink, fromX, fromY) * 0.999;
+			nextU[i] = this.sample(u, fromX, fromY) * 0.999;
+			nextV[i] = this.sample(v, fromX, fromY) * 0.999;
+		});
 		;[this.ink, this.next] = [next, ink]
 		;[this.u, this.nextU] = [nextU, u]
 		;[this.v, this.nextV] = [nextV, v]
