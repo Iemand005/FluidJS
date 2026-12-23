@@ -1,5 +1,8 @@
 class FluidRenderer extends Graphics2D {
-
+	constructor() {
+		super();
+		this.fluid = new Fluid;
+	}
 }
 
 const renderer = new FluidRenderer();
@@ -10,6 +13,10 @@ let last = null;
 /** @param {MouseEvent} ev */
 function onMouseMove(ev) {
 	console.log(ev);
+
+	fluid.u[i] = x - last.x
+	fluid.v[i] = y - last.y
+
 	last = { x: ev.clientX, y: ev.clientY };
 }
 
