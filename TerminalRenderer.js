@@ -2,6 +2,12 @@ const DyedFluid = require("./Fluid.js")
 
 const SHADES = ' .:-=+*#%@'
 
+// tweak these to change the feel
+const FORCE = 0.25    // how hard the mouse pushes
+const DRAG = 0.95     // velocity kept each step: lower = settles sooner
+const FADE = 0.995    // dye kept each step
+const FPS = 30
+
 class TerminalFluid {
 	/** @type {DyedFluid} */
 	fluid
@@ -10,7 +16,9 @@ class TerminalFluid {
 	 * @type {{ x: number; y: number } | null} */
 	last = null
 
-	constructor() {
+	/** @param {number} channels */
+	constructor(channels) {
+		this.channels = channels
 		this.resize()
 
 		process.stdin.setRawMode(true)
@@ -20,17 +28,24 @@ class TerminalFluid {
 		process.stdout.on('resize', this.resize)
 		process.stdin.on('data', this.onData)
 
-		setInterval(() => {
-			this.fluid.step()
-			this.render()
-		}, 16)
+		setInterval(() => this.tick(), 1000 / FPS)
+	}
+
+	tick() {
+		const { u, v } = this.fluid
+		for (let i = 0; i < u.length; i++) {
+			u[i] *= DRAG
+			v[i] *= DRAG
+		}
+		this.fluid.step()
+		this.render()
 	}
 
 	// a new fluid gets every array the right size
 	resize = () => {
 		const w = process.stdout.columns, h = process.stdout.rows - 1
-		// 1 channel, 1 dye cell per character
-		this.fluid = new DyedFluid(w, h, 1, 1, 0.999)
+		// 1 dye cell per character
+		this.fluid = new DyedFluid(w, h, this.channels, 1, FADE)
 		this.last = null
 		process.stdout.write('\x1b[2J')
 	}
@@ -48,6 +63,7 @@ class TerminalFluid {
 
 			if (m[4] === 'm') this.last = null           // released
 			else if (button === 0 || button === 32) {    // left press or drag
+				if (button === 0) this.newStroke()
 				this.paint(x, y, button === 32)
 				this.last = { x, y }
 			}
@@ -61,42 +77,99 @@ class TerminalFluid {
 	 */
 	paint(x, y, dragging) {
 		const { fluid, last } = this
-		const { W, u, v } = fluid
-		const dye = fluid.dye[0]
+		const { W, u, v, dye } = fluid
+		const ink = this.ink()
+		const moving = dragging && last
+		const dx = moving ? x - last.x : 0
+		const dy = moving ? y - last.y : 0
 
-		if (!fluid.isInBounds(x, y)) return
-		dye[y * W + x] = 1
-		if (!dragging || !last) return
-
-		const dx = x - last.x, dy = y - last.y
 		for (let cy = y - 2; cy <= y + 2; cy++)
 			for (let cx = x - 2; cx <= x + 2; cx++) {
 				if (!fluid.isInBounds(cx, cy)) continue
 				const i = cy * W + cx
-				const distance = Math.abs(cx - x) + Math.abs(cy - y)
-				dye[i] = Math.max(dye[i], 1 / Math.max(1, distance))
-				u[i] += dx
-				v[i] += dy
+				// 1 at the pointer, fading outwards
+				const k = 1 / (1 + Math.abs(cx - x) + Math.abs(cy - y))
+				for (let n = 0; n < dye.length; n++)
+					dye[n][i] = Math.max(dye[n][i], ink[n] * k)
+				u[i] += dx * k * FORCE
+				v[i] += dy * k * FORCE
 			}
 	}
 
 	render() {
 		const { W, H } = this.fluid
-		const dye = this.fluid.dye[0]
-		const top = SHADES.length - 1
 		let frame = '\x1b[H'
 		for (let y = 0; y < H; y++) {
 			for (let x = 0; x < W; x++)
-				frame += SHADES[Math.round(Math.min(1, dye[y * W + x]) * top)]
+				frame += this.cell(y * W + x)
 			frame += '\n'
 		}
-		process.stdout.write(frame)
+		process.stdout.write(frame + '\x1b[0m')
 	}
 
+	/** @param {number} value */
+	shade(value) {
+		return SHADES[Math.round(Math.min(1, value) * (SHADES.length - 1))]
+	}
+
+	// subclasses decide what gets painted and how it looks
+	newStroke() {}
+
+	/** @returns {number[]} one value per channel */
+	ink() { throw new Error('ink() not implemented') }
+
+	/** @param {number} i @returns {string} */
+	cell(i) { throw new Error('cell() not implemented') }
+
 	quit() {
-		process.stdout.write('\x1b[?1002l\x1b[?1006l\x1b[?25h')
+		process.stdout.write('\x1b[0m\x1b[?1002l\x1b[?1006l\x1b[?25h')
 		process.exit()
 	}
 }
 
-new TerminalFluid()
+class MonoTerminalFluid extends TerminalFluid {
+	constructor() {
+		super(1)
+	}
+
+	ink() {
+		return [1]
+	}
+
+	/** @param {number} i */
+	cell(i) {
+		return this.shade(this.fluid.dye[0][i])
+	}
+}
+
+class ColorTerminalFluid extends TerminalFluid {
+	constructor() {
+		super(3)
+		this.hue = 0
+	}
+
+	// each new click gets a new colour
+	newStroke() {
+		this.hue += 1.7
+	}
+
+	ink() {
+		return [0, 2, 4].map((k) => (0.5 + 0.5 * Math.cos(this.hue + k)) ** 2)
+	}
+
+	/** @param {number} i */
+	cell(i) {
+		const [r, g, b] = this.fluid.dye
+		const max = Math.max(r[i], g[i], b[i])
+		const char = this.shade(max)
+		if (char === ' ') return char
+		// character shows brightness, escape code shows hue (needs truecolor)
+		const k = 255 / max
+		return `\x1b[38;2;${r[i] * k | 0};${g[i] * k | 0};${b[i] * k | 0}m${char}`
+	}
+}
+
+// node TerminalFluid.js        black and white
+// node TerminalFluid.js color  coloured
+if (process.argv[2] === 'color') new ColorTerminalFluid()
+else new MonoTerminalFluid()
