@@ -224,7 +224,7 @@ class DyedFluid extends Fluid {
 
 	/**
 	 * @param {number} w
-	 * @param {number} h
+	 * @param {number} hfunc
 	 */
 	resize(w, h) {
 		super.resize(w, h);
