@@ -26,6 +26,10 @@ class Fluid {
 		this.nextPressure = new Float32Array(w * h)
 	}
 
+	makeArray() {
+		
+	}
+
 	/**
 	 * @param {number} w
 	 * @param {number} h
