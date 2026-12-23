@@ -10,4 +10,7 @@ document.body.appendChild(canvas);
 
 canvas.addEventListener("mousedown", function() {
 
+	window.addEventListener("mousemove", function() {
+
+	});
 });
