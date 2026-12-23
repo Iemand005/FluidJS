@@ -70,7 +70,7 @@ class ColorFluid extends Fluid {
 	}
 
 	// soft round brush (x, y, radius in velocity cells)
-	splat(x, y, dx, dy, color, radius = 3) {
+	splat(x, y, dx, dy, color, radius = 7) {
 		this.brush(x, y, radius, this.W, this.H, (i, k) => {
 			this.u[i] += dx * k;
 			this.v[i] += dy * k;
