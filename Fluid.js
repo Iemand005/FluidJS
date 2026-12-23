@@ -206,7 +206,7 @@ class DyedFluid extends Fluid {
 		super(width, height);
 		this.scale = scale;
 		this.fade = fade;
-		const make = () => new Float32Array(width * DYE * height * DYE);
+		const make = () => new Float32Array(width * scale * height * scale);
 		this.dye = Array.from({ length: channels }, make);
 		this.spare = Array.from({ length: channels }, make);
 	}
