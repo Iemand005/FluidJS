@@ -216,37 +216,51 @@ class DyedFluid extends Fluid {
 		this.moveDye();
 	}
 
+	splat(x, y, dx, dy, color, radius = 6) {
+		const { W, H, scale } = this;
+		this.brush(x, y, radius, W, H, (i, k) => {
+			this.u[i] += dx * k;
+			this.v[i] += dy * k;
+		});
+		this.brush(x * scale, y * scale, radius * scale, W * scale, H * scale, (i, k) => {
+			for (let n = 0; n < this.dye.length; n++)
+				this.dye[n][i] = Math.min(2, this.dye[n][i] + color[n] * k);
+		});
+	}
+
 	moveDye() {
-		const { u, v, W, H, dye, spare } = this;
-		const w = W * DYE, h = H * DYE;
-		const [r, g, b] = rgb, [nr, ng, nb] = spare;
+		const { u, v, W, H, dye, spare, scale, fade } = this;
+		const w = W * scale, h = H * scale;
 		const maxX = w - 1.001, maxY = h - 1.001;
 
 		for (let y = 0, i = 0; y < h; y++) {
-			const vy = Math.max(0, Math.min(H - 1.001, (y + 0.5) / DYE - 0.5));
+			const vy = Math.max(0, Math.min(H - 1.001, (y + 0.5) / scale - 0.5));
 			const j = vy | 0, tv = vy - j, row = j * W;
 
 			for (let x = 0; x < w; x++, i++) {
-				const vx = Math.max(0, Math.min(W - 1.001, (x + 0.5) / DYE - 0.5));
+				const vx = Math.max(0, Math.min(W - 1.001, (x + 0.5) / scale - 0.5));
 				const k = vx | 0, sv = vx - k, q = row + k;
 				const wa = (1 - sv) * (1 - tv), wb = sv * (1 - tv);
 				const wc = (1 - sv) * tv, wd = sv * tv;
 
-				let fx = x - (u[q] * wa + u[q + 1] * wb + u[q + W] * wc + u[q + W + 1] * wd) * DYE;
-				let fy = y - (v[q] * wa + v[q + 1] * wb + v[q + W] * wc + v[q + W + 1] * wd) * DYE;
+				let fx = x - (u[q] * wa + u[q + 1] * wb + u[q + W] * wc + u[q + W + 1] * wd) * scale;
+				let fy = y - (v[q] * wa + v[q + 1] * wb + v[q + W] * wc + v[q + W + 1] * wd) * scale;
 				fx = fx < 0 ? 0 : fx > maxX ? maxX : fx;
 				fy = fy < 0 ? 0 : fy > maxY ? maxY : fy;
 
 				const x0 = fx | 0, y0 = fy | 0, s = fx - x0, t = fy - y0;
 				const p = y0 * w + x0;
-				const a = (1 - s) * (1 - t) * FADE, c = s * (1 - t) * FADE;
-				const d = (1 - s) * t * FADE, e = s * t * FADE;
-				nr[i] = r[p] * a + r[p + 1] * c + r[p + w] * d + r[p + w + 1] * e;
-				ng[i] = g[p] * a + g[p + 1] * c + g[p + w] * d + g[p + w + 1] * e;
-				nb[i] = b[p] * a + b[p + 1] * c + b[p + w] * d + b[p + w + 1] * e;
+				const a = (1 - s) * (1 - t) * fade, b = s * (1 - t) * fade;
+				const c = (1 - s) * t * fade, d = s * t * fade;
+
+				for (let n = 0; n < dye.length; n++) {
+					const from = dye[n];
+					spare[n][i] = from[p] * a + from[p + 1] * b + from[p + w] * c + from[p + w + 1] * d;
+				}
 			}
 		}
-		[this.rgb, this.spare] = [spare, rgb];
+		this.dye = spare;
+		this.spare = dye;
 	}
 }
 
