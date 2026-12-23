@@ -59,6 +59,11 @@ class Fluid {
 		return lerp(top, bottom, t);
 	}
 
+	/** @param {(x: number, y: number, i: number)=>void} callback */
+	forEach(callback) {
+
+	}
+
 	diffuseVelocity() {
 		const { u, v } = this;
 		for (let y = 0; y < this.H; y++) {
