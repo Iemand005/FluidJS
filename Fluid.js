@@ -124,14 +124,12 @@ class Fluid {
 	/** @param {number} iterations */
 	solvePressure(iterations) {
 		this.pressure.fill(0)
-		for (let i = 0; i < iterations	; i++) {
-			this.jacobiStep()			
-		}
+		for (let i = 0; i < iterations; i++)
+			this.jacobiStep();		
 	}
 
 	projectVelocity() {
-		const {pressure} = this;
-		const { W, H, u, v, ink, next, nextU, nextV } = this
+		const {pressure, u, v, nextU, nextV} = this;
 
 		for (let y = 0; y < this.H; y++) {
 			for (let x = 0; x < this.W; x++) {
