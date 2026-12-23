@@ -61,11 +61,14 @@ class Fluid {
 
 	/** @param {(x: number, y: number, i: number)=>void} callback */
 	forEach(callback) {
-
+		for (let y = 0; y < this.H; y++)
+			for (let x = 0; x < this.W; x++)
+				callback(x, y, y * this.W + x);
 	}
 
 	diffuseVelocity() {
 		const { u, v } = this;
+		this.
 		for (let y = 0; y < this.H; y++) {
 			for (let x = 0; x < this.W; x++) {
 				const i = y * this.W + x;
