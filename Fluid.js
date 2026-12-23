@@ -147,7 +147,8 @@ class Fluid {
 				const pTop = y === 0 ? pressure[i] : pressure[topPos];
 				const pBottom =  y === this.H - 1 ? pressure[i] : pressure[bottomPos];
 
-				this.nextU
+				this.nextU[i] = u[i] - ((pRight - pLeft) / 2);
+				this.nextV[i] = v[i] - ((pBottom - pTop) / 2);
 			}
 		}
 
