@@ -13,22 +13,20 @@ class Fluid {
 	constructor(w, h) {
 		this.diffusionCoefficient = 0.1;
 
-		this.W = w
-		this.H = h
-		this.ink = new Float32Array(w * h)
-		this.next = new Float32Array(w * h)
-		this.u = new Float32Array(w * h)
-		this.v = new Float32Array(w * h)
-		this.nextU = new Float32Array(w * h)
-		this.nextV = new Float32Array(w * h)
-		this.divergence = new Float32Array(w * h)
-		this.pressure = new Float32Array(w * h)
-		this.nextPressure = new Float32Array(w * h)
+		this.W = w;
+		this.H = h;
+		this.ink = this.makeArray();
+		this.next = this.makeArray();
+		this.u = this.makeArray();
+		this.v = this.makeArray();
+		this.nextU = this.makeArray();
+		this.nextV = this.makeArray();
+		this.divergence = this.makeArray();
+		this.pressure = this.makeArray();
+		this.nextPressure = this.makeArray();
 	}
 
-	makeArray() {
-		
-	}
+	makeArray = () => new Float32Array(this.W * this.H);
 
 	/**
 	 * @param {number} w
@@ -37,15 +35,15 @@ class Fluid {
 	resize(w, h) {
 		this.W = w;
 		this.H = h;
-		this.ink = new Float32Array(w * h);
-		this.next = new Float32Array(w * h);
-		this.u = new Float32Array(w * h);
-		this.nextU = new Float32Array(w * h);
-		this.v = new Float32Array(w * h);
-		this.nextV = new Float32Array(w * h);
-		this.divergence = new Float32Array(w * h);
-		this.pressure = new Float32Array(w * h);
-		this.nextPressure = new Float32Array(w * h);
+		this.ink = this.makeArray();
+		this.next = this.makeArray();
+		this.u = this.makeArray();
+		this.nextU = this.makeArray();
+		this.v = this.makeArray();
+		this.nextV = this.makeArray();
+		this.divergence = this.makeArray();
+		this.pressure = this.makeArray();
+		this.nextPressure = this.makeArray();
 	}
 
 	/**
