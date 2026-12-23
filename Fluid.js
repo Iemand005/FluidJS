@@ -22,8 +22,17 @@ class Fluid {
 		return a[y * this.W + x]
 	}
 
+	/**
+	 * @param {number} x
+	 * @param {number} y
+	 */
 	isInBounds = (x, y) => x >= 0 && x < this.W && y >= 0 && y < this.H;
 
+	/**
+	 * @param {Float32Array} a
+	 * @param {number} x
+	 * @param {number} y
+	 */
 	sample(a, x, y) {
 		const x0 = Math.floor(x);
 		const y0 = Math.floor(y);
