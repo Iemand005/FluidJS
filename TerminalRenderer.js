@@ -3,10 +3,10 @@ const DyedFluid = require("./Fluid.js")
 const SHADES = ' .:-=+*#%@'
 
 // tweak these to change the feel
-const FORCE = 0.4     // how hard the mouse pushes
-const DRAG = 0.99     // velocity kept each step: lower = settles sooner
-const FADE = 0.995    // dye kept each step
-const FPS = 30
+const FORCE = 1       // how hard the mouse pushes
+const DRAG = 1        // velocity kept each step: lower = settles sooner
+const FADE = 0.999    // dye kept each step
+const FPS = 60
 
 class TerminalFluid {
 	/** @type {DyedFluid} */
@@ -91,8 +91,8 @@ class TerminalFluid {
 				const k = 1 / (1 + Math.abs(cx - x) + Math.abs(cy - y))
 				for (let n = 0; n < dye.length; n++)
 					dye[n][i] = Math.max(dye[n][i], ink[n] * k)
-				u[i] += dx * k * FORCE
-				v[i] += dy * k * FORCE
+				u[i] += dx * FORCE
+				v[i] += dy * FORCE
 			}
 	}
 
