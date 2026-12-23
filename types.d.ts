@@ -1,5 +1,5 @@
 export {};
 
 declare global {
-    var DyedFluid: typeof import('./DyedFluid');
+    var DyedFluid: typeof import('./Fluid');
 }
