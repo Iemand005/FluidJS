@@ -11,7 +11,7 @@ class FluidRenderer extends Graphics2D {
 		if (!this.imageData || this.imageData.width !== W || this.imageData.height !== H) {
 			this.canvas.width = W;
 			this.canvas.height = H;
-			this.imageData = this.ctx.createImageData(W, H);
+			this.imageData = this.ctx.createImageData(renderer.fluid.W, renderer.fluid.H);
 		}
 
 		const pixels = this.imageData.data;
