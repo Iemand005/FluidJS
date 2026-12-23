@@ -154,6 +154,8 @@ class Fluid {
 
 		;[this.u, this.nextU] = [nextU, u];
 		;[this.v, this.nextV] = [nextV, v];
+
+		this.calculateDivergence();
 	}
 
 	step() {
@@ -180,6 +182,7 @@ class Fluid {
 		;[this.v, this.nextV] = [nextV, v]
 
 		this.diffuseVelocity();
+		this.projectVelocity();
 	}
 
 	/**
