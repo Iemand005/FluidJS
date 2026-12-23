@@ -9,6 +9,7 @@ class TerminalFluid {
 		this.fluid = new DyedFluid(20, 10, 1);
 
 		this.resize();
+		process.stdout.on('resize', this.resize);
 	}
 	
 	resize = () => this.fluid.resize(process.stdout.columns, process.stdout.rows - 1);
@@ -19,12 +20,6 @@ class TerminalFluid {
 	}
 }
 
-
-
-
-
-
-process.stdout.on('resize', resize)
 
 /** @type {{ x: number; y: number; } | null} */
 let last = {x: 0, y: 0};
