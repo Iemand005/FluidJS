@@ -74,14 +74,14 @@ class Fluid {
 				const uright = u[rightPos];
 				const utop = u[topPos];
 				const ubottom = u[bottomPos];
-
-				const ua = (uleft + uright + utop + ubottom) / 4;
-				this.nextU[i] = u[i] + (ua - u[i]) * this.diffusionCoefficient;
-
 				const vleft = v[leftPos];
 				const vright = v[rightPos];
 				const vtop = v[topPos];
 				const vbottom = v[bottomPos];
+
+				const ua = (uleft + uright + utop + ubottom) / 4;
+				this.nextU[i] = u[i] + (ua - u[i]) * this.diffusionCoefficient;
+
 
 				const va = (vleft + vright + vtop + vbottom) / 4;
 				this.nextV[i] = v[i] + (va - v[i]) * this.diffusionCoefficient;
@@ -92,8 +92,19 @@ class Fluid {
 	}
 
 	calculateDivergence( ) {
-		for (let y = 0; y < H; y++) {
-			for (let x = 0; x < W; x++) {
+		const {u, v} = this;
+		for (let y = 0; y < this.H; y++) {
+			for (let x = 0; x < this.W; x++) {
+
+				const [leftPos, rightPos, topPos, bottomPos] = [i - 1, i + 1, i - this.W, i + this.W];
+				const uleft = u[leftPos];
+				const uright = u[rightPos];
+				const utop = u[topPos];
+				const ubottom = u[bottomPos];
+				const vleft = v[leftPos];
+				const vright = v[rightPos];
+				const vtop = v[topPos];
+				const vbottom = v[bottomPos];
 			}
 		}
 	}
