@@ -212,6 +212,7 @@ for (const type of ["pointerup", "pointercancel"])
 const dt = 1 / 30;
 let accumulator = 0;
 let lastTime = performance.now();
+let changed = false;
 
 function render(now) {
 	accumulator = Math.min(accumulator + (now - lastTime) / 1000, dt * 3);
@@ -219,8 +220,9 @@ function render(now) {
 	while (accumulator >= dt) {
 		renderer.fluid.step();
 		accumulator -= dt;
+		changed = true;
 	}
-	renderer.draw();
+	if (changed) renderer.draw();
 	requestAnimationFrame(render);
 }
 requestAnimationFrame(render);
