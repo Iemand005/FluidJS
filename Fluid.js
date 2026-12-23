@@ -53,8 +53,8 @@ class Fluid {
 		return lerp(top, bottom, t);
 	}
 
-	diffuseVelocity(){
-		
+	diffuseVelocity() {
+
 	}
 
 	step() {
