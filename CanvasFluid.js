@@ -47,7 +47,6 @@ let last = {x:0, y:0};
 
 /** @param {MouseEvent} ev */
 function onMouseMove(ev) {
-	// console.log(ev);
 
 	const x = ev.clientX
 	const y = ev.clientY
@@ -61,15 +60,6 @@ function onMouseMove(ev) {
 			renderer.fluid.u[i] += (x - last.x)* 1
 			renderer.fluid.v[i] += (y - last.y)* 1
 		}
-		
-// console.log(
-//     Math.max(...renderer.fluid.u),
-//     Math.min(...renderer.fluid.u),
-//     Math.max(...renderer.fluid.v),
-//     Math.min(...renderer.fluid.v)
-// );
-		// console.log(x - last.x)
-	
 	}
 	last = { x, y };
 }
