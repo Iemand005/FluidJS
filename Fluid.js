@@ -97,14 +97,14 @@ class Fluid {
 			for (let x = 0; x < this.W; x++) {
 				const i = y * this.W + x;
 				const [leftPos, rightPos, topPos, bottomPos] = [i - 1, i + 1, i - this.W, i + this.W];
-				const uleft = u[leftPos];
-				const uright = u[rightPos];
-				const vtop = v[topPos];
-				const vbottom = v[bottomPos];
-				if (!this.isInBounds(x - 1, y - 1) || !this.isInBounds(x + 1, y + 1)) {
-					this.divergence[i] = (uright - uleft) / 2 + (vbottom - vtop) / 2;
-					continue;
-				}
+				const vbottom = y === this.H ? v[i] : v[bottomPos];
+				// if (!this.isInBounds(x - 1, y - 1) || !this.isInBounds(x + 1, y + 1)) {
+				// 	this.divergence[i] = (uright - uleft) / 2 + (vbottom - vtop) / 2;
+				// 	continue;
+				// }
+				const uleft = y === 0 ? u[i] :  u[leftPos];
+				const uright = y === this.W ? u[i] :  u[rightPos];
+				const vtop = y === 0 ? v[i] : v[topPos];
 
 				this.divergence[i] = (uright - uleft) / 2 + (vbottom - vtop) / 2;
 			}
