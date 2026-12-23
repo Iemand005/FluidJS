@@ -94,6 +94,10 @@ class ColorFluid extends Fluid {
 }
 
 class FluidRenderer extends Graphics2D {
+
+	/** @type {ColorFluid} */
+	fluid;
+
 	constructor() {
 		super();
 		this.small = document.createElement("canvas");
@@ -105,7 +109,6 @@ class FluidRenderer extends Graphics2D {
 		this.resize();
 	}
 
-	// match the window's shape; the picture restarts when the grid changes
 	resize() {
 		const sw = Math.max(1, window.innerWidth), sh = Math.max(1, window.innerHeight);
 		this.canvas.width = sw;
