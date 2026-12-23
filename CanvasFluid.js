@@ -93,7 +93,7 @@ const toGrid = (ev) => {
 	(ev.clientY - box.top) / box.height * renderer.fluid.H];
 };
 const colour = (h) => [0, 2, 4].map((k) => (0.5 + 0.5 * Math.cos(h + k)) ** 2);
-
+alert("move")	
 canvas.addEventListener("mousedown", (ev) => {
 	alert("move")
 	if (typeof canvas.setPointerCapture === "function") canvas.setPointerCapture(ev.pointerId);
