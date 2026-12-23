@@ -228,6 +228,9 @@ class DyedFluid extends Fluid {
 		});
 	}
 
+	/((
+		
+	))
 	brush(x, y, radius, w, h, paint) {
 		const r = radius * 2;
 		for (let cy = Math.max(0, Math.floor(y - r)); cy <= Math.min(h - 1, y + r); cy++)
