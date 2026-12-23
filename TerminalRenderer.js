@@ -50,6 +50,8 @@ function draw() {
 }
 
 process.stdin.on('data', d => {
+	// console.log(JSON.stringify(d.toString()))
+	// return
 	const s = d.toString()
 
 	if (s === '\x03') {
@@ -69,7 +71,6 @@ process.stdin.on('data', d => {
 		return
 	}
 	if (button !== 0 && button !== 32) return   // left button only
-	if (!last) return;
 
 	const { W, H } = fluid
 	if (fluid.isInBounds(x, y)) {
