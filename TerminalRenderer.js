@@ -15,8 +15,8 @@ function resize() {
 }
 
 function render() {
-	// process.stdout.write('\x1b[H')
-	console.clear()
+	process.stdout.write('\x1b[H')
+	// console.clear()
 	draw()
 }
 
