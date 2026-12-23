@@ -73,7 +73,7 @@ class Fluid {
 				const vtop = v[i - this.H];
 				const vbottom = v[i + this.H];
 
-				const va = (uleft + uright + vtop + vbottom) / 4;
+				const va = (vleft + vright + vtop + vbottom) / 4;
 				this.nextV[i] = v[i] + (va - v[i]) * .1;
 			}
 		}
