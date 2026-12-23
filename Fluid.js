@@ -128,7 +128,10 @@ class Fluid {
 
 	/** @param {number} iterations */
 	solvePressure(iterations) {
-
+		this.pressure.fill(0)
+		for (let i = 0; i < iterations	; i++) {
+			this.jacobiStep()			
+		}
 	}
 
 	step() {
