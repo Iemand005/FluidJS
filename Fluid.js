@@ -11,7 +11,7 @@ class Fluid {
 	 * @param {number} h
 	 */
 	constructor(w, h) {
-		this.diffusionCoefficient = 0.1;
+		this.viscosity = 0;
 
 		this.W = w;
 		this.H = h;
@@ -86,33 +86,29 @@ class Fluid {
 	}
 
 	diffuseVelocity() {
-		const { u, v } = this;
+		const { u, v, nextU, nextV, W, H, viscosity } = this;
+
+		if (viscosity > 0) {
+			this.forEach((x, y, i) => {
+				if (x === 0 || x === W - 1 || y === 0 || y === H - 1) {
+					nextU[i] = u[i];
+					nextV[i] = v[i];
+					return;
+				}
+				const ua = (u[i - 1] + u[i + 1] + u[i - W] + u[i + W]) / 4;
+				const va = (v[i - 1] + v[i + 1] + v[i - W] + v[i + W]) / 4;
+				nextU[i] = u[i] + (ua - u[i]) * viscosity;
+				nextV[i] = v[i] + (va - v[i]) * viscosity;
+			});
+			this.u = nextU; this.nextU = u;
+			this.v = nextV; this.nextV = v;
+		}
+
+		// no flow through walls
 		this.forEach((x, y, i) => {
-			if (!this.isInBounds(x - 1, y - 1) || !this.isInBounds(x + 1, y + 1)) {
-				this.nextU[i] = 0;
-				this.nextV[i] = 0;
-				return;
-			}
-			const [leftPos, rightPos, topPos, bottomPos] = [i - 1, i + 1, i - this.W, i + this.W];
-			const uleft = u[leftPos];
-			const uright = u[rightPos];
-			const utop = u[topPos];
-			const ubottom = u[bottomPos];
-			const vleft = v[leftPos];
-			const vright = v[rightPos];
-			const vtop = v[topPos];
-			const vbottom = v[bottomPos];
-
-			const ua = (uleft + uright + utop + ubottom) / 4;
-			this.nextU[i] = u[i] + (ua - u[i]) * this.diffusionCoefficient;
-
-
-			const va = (vleft + vright + vtop + vbottom) / 4;
-			this.nextV[i] = v[i] + (va - v[i]) * this.diffusionCoefficient;
+			if (x === 0 || x === W - 1) this.u[i] = 0;
+			if (y === 0 || y === H - 1) this.v[i] = 0;
 		});
-
-		;[this.u, this.nextU] = [this.nextU, u]
-			;[this.v, this.nextV] = [this.nextV, v]
 	}
 
 	calculateDivergence() {
@@ -221,7 +217,7 @@ class DyedFluid extends Fluid {
 	}
 
 	moveDye() {
-		const { u, v, W, H, rgb, spare } = this;
+		const { u, v, W, H, dye, spare } = this;
 		const w = W * DYE, h = H * DYE;
 		const [r, g, b] = rgb, [nr, ng, nb] = spare;
 		const maxX = w - 1.001, maxY = h - 1.001;
