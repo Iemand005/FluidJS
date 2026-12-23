@@ -190,7 +190,7 @@ class Fluid {
 		this.calculateDivergence();
 		this.solvePressure(100);
 		this.projectVelocity();
-		console.log(this.maxDivergence());
+		// console.log(this.maxDivergence());
 	}
 
 	maxDivergence() {
