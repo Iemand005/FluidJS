@@ -4,8 +4,8 @@ class FluidRenderer extends Graphics2D {
 
 const renderer = new FluidRenderer();
 
-function onMouseMove() {
-	
+function onMouseMove(ev) {
+	console.log(ev)
 }
 
 /** @type {HTMLCanvasElement} */
