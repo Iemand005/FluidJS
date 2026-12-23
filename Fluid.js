@@ -137,11 +137,22 @@ class Fluid {
 	}
 
 	/** @param {number} iterations */
-	solvePressure(iterations) {
-		this.pressure.fill(0)
-		for (let i = 0; i < iterations; i++)
-			this.jacobiStep();
+	solvePressure(iterations = 24) {
+	const { W, H, divergence: d } = this;
+	let p = this.pressure, q = this.nextPressure;
+	for (let i = 0; i < p.length; i++) p[i] *= 0.8;
+	for (let n = 0; n < iterations; n++) {
+		for (let y = 0, i = 0; y < H; y++) {
+			const up = y > 0 ? -W : 0, down = y < H - 1 ? W : 0;
+			for (let x = 0; x < W; x++, i++)
+				q[i] = (p[x > 0 ? i - 1 : i] + p[x < W - 1 ? i + 1 : i]
+					+ p[i + up] + p[i + down] - d[i]) / 4;
+		}
+		[p, q] = [q, p];
 	}
+	this.pressure = p;
+	this.nextPressure = q;
+}
 
 	projectVelocity() {
 		const { pressure, u, v, nextU, nextV } = this;
@@ -202,7 +213,7 @@ class DyedFluid extends Fluid {
 	 * @param {number} height
 	 * @param {number} channels
 	 */
-	constructor(width, height, channels = 3co, scale = 2, fade = 0.99) {
+	constructor(width, height, channels = 3, scale = 2, fade = 0.99) {
 		super(width, height);
 		this.scale = scale;
 		this.fade = fade;
