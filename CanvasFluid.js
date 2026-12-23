@@ -17,7 +17,7 @@ function onMouseMove(ev) {
 
 	const x = ev.clientX
 	const y = ev.clientY
-	if (renderer.fluid.isInBounds(x, y)) {
+	if (renderer.fluid.isInBounds(x, y) && last) {
 		const i = y * renderer.fluid.W + x
 	
 		renderer.fluid.u[i] = x - last.x
