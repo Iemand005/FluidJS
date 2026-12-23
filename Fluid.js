@@ -19,6 +19,8 @@ class Fluid {
 		this.v = new Float32Array(w * h)
 		this.nextU = new Float32Array(w * h)
 		this.nextV = new Float32Array(w * h)
+
+		this.diffusionCoefficient = 0.1;
 	}
 
 	/**
@@ -54,7 +56,6 @@ class Fluid {
 	}
 
 	diffuseVelocity() {
-		const diffusionCoefficient = 0.9;
 		const { u, v } = this;
 		for (let y = 0; y < this.H; y++) {
 			for (let x = 0; x < this.W; x++) {
@@ -71,7 +72,7 @@ class Fluid {
 				const ubottom = u[bottomPos];
 
 				const ua = (uleft + uright + utop + ubottom) / 4;
-				this.nextU[i] = u[i] + (ua - u[i]) * diffusionCoefficient;
+				this.nextU[i] = u[i] + (ua - u[i]) * this.diffusionCoefficient;
 
 				const vleft = v[leftPos];
 				const vright = v[rightPos];
@@ -79,7 +80,7 @@ class Fluid {
 				const vbottom = v[bottomPos];
 
 				const va = (vleft + vright + vtop + vbottom) / 4;
-				this.nextV[i] = v[i] + (va - v[i]) * diffusionCoefficient;
+				this.nextV[i] = v[i] + (va - v[i]) * this.diffusionCoefficient;
 			}
 		}
 		;[this.u, this.nextU] = [this.nextU, u]
