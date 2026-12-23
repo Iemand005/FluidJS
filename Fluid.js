@@ -200,6 +200,20 @@ class Fluid {
 	}
 }
 
+class DyedFluid extends Fluid {
+	/**
+	 * @param {number} width
+	 * @param {number} height
+	 * @param {number} channels
+	 */
+	constructor(width, height, channels) {
+		super(width, height);
+		const make = () => new Float32Array(width * DYE * height * DYE);
+		this.dye = Array.from({ length: channels }, make);
+		this.spare = Array.from({ length: channels }, make);
+	}
+}
+
 if (typeof module !== 'undefined') {
 	module.exports = Fluid
 }
