@@ -78,13 +78,13 @@ function onMouseMove(ev) {
 const canvas = renderer.canvas;
 document.body.appendChild(canvas);
 
-canvas.addEventListener("mousedown", function() {
+canvas.addEventListener("pointerdown", function() {
 
-	window.addEventListener("mousemove", onMouseMove);
+	window.addEventListener("pointermove", onMouseMove);
 });
 
-window.addEventListener("mouseup", function() {
-	window.removeEventListener("mousemove", onMouseMove);
+window.addEventListener("pointerup", function() {
+	window.removeEventListener("pointermove", onMouseMove);
 });
 
 renderer.fluid.u.fill(1);
