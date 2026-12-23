@@ -80,10 +80,22 @@ window.addEventListener("mouseup", function() {
 renderer.fluid.u.fill(1);
 renderer.fluid.v.fill(0);
 
-function render() {
-	renderer.fluid.step()
-	renderer.draw()
+const dt = 1 / 60;
+let accumulator = 0;
+let lastTime = performance.now();
+
+/** @param {number} now */
+function render(now) {
+	accumulator += (now - lastTime) / 1000;
+	lastTime = now;
+
+	while (accumulator >= dt) {
+		renderer.fluid.step();
+		accumulator -= dt;
+	}
+
+	renderer.draw();
 	requestAnimationFrame(render);
 }
 
-render()
+requestAnimationFrame(render);
