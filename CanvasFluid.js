@@ -84,7 +84,7 @@ window.addEventListener("resize", () => {
 	resizeTimer = setTimeout(() => renderer.resize(), 200);
 });
 
-const pointers = new Map();   // one entry per finger or mouse
+const pointers = Object.create(null);
 let hue = 0;
 
 const toGrid = (ev) => {
@@ -98,12 +98,12 @@ canvas.addEventListener("pointerdown", (ev) => {
 	canvas.setPointerCapture(ev.pointerId);
 	hue += 1.7;
 	const [x, y] = toGrid(ev);
-	pointers.set(ev.pointerId, { x, y, hue });
+	pointers[ev.pointerId] = { x, y, hue };
 	renderer.fluid.splat(x, y, 0, 0, colour(hue));
 });
 
 canvas.addEventListener("pointermove", (ev) => {
-	const p = pointers.get(ev.pointerId);
+	const p = pointers[ev.pointerId];
 	if (!p) return;
 	const [x, y] = toGrid(ev);
 	const dx = x - p.x, dy = y - p.y;
@@ -116,8 +116,8 @@ canvas.addEventListener("pointermove", (ev) => {
 	p.y = y;
 });
 
-for (const type of ["pointerup", "pointercancel"])
-	canvas.addEventListener(type, (ev) => pointers.delete(/** @type {PointerEvent} */ (ev).pointerId));
+for (const type of /** @type {const} */(["pointerup", "pointercancel"]))
+	canvas.addEventListener(type, ev => delete pointers[ev.pointerId]);
 
 const dt = 1 / 60;
 let accumulator = 0;
