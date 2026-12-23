@@ -147,7 +147,7 @@ class FluidRenderer extends Graphics2D {
 	}
 
 	draw() {
-		const { rgb } = this.fluid;
+		const {  } = this.fluid;
 		const W = this.fluid.W * DYE, H = this.fluid.H * DYE;
 		const [r, g, b] = rgb;
 		const px = this.imageData.data;
