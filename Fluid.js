@@ -149,7 +149,7 @@ class Fluid {
 	}
 
 	step() {
-		const { W, H, u, v, ink, next, nextU, nextV } = this
+		const { u, v, ink, next, nextU, nextV } = this
 		this.forEach((x, y, i) => {
 			const midX = x - u[i] * 0.5;
 			const midY = y - v[i] * 0.5;
