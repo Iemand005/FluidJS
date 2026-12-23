@@ -62,7 +62,6 @@ class FluidRenderer extends Graphics2D {
 		ctx.filter = "none";
 		ctx.drawImage(this.small, 0, 0, canvas.width, canvas.height);
 		ctx.globalCompositeOperation = "lighter";   // glow
-		// ctx.filter = "blur(8px)";
 		ctx.globalAlpha = GLOW;
 		ctx.drawImage(this.small, 0, 0, canvas.width, canvas.height);
 		ctx.globalAlpha = 1;
