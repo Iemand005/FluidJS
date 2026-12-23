@@ -206,12 +206,12 @@ async function main() {
       // HTA mouse-event shim (uses exposed handlers; no MSPointer events).
       const htaMouseShim = "\t<script>(function(){var c=document.querySelector('canvas');if(!c||!window.fluidPointerDown)return;var down=false;function e(ev){ev=ev||window.event;return {clientX:ev.clientX,clientY:ev.clientY,pointerId:'mouse'};}c.onmousedown=function(ev){down=true;window.fluidPointerDown(e(ev));};c.onmousemove=function(ev){if(!down)return;window.fluidPointerMove(e(ev));};document.onmouseup=function(ev){if(!down)return;down=false;window.fluidPointerUp(e(ev));};}());</script>\n";
       htaHtml = htaHtml.replace(/<\/body>/i, htaMouseShim + '</body>');
-      fs.writeFileSync(path.resolve(outDir, 'fluid.hta'), htaHtml, 'utf8');
+      fs.writeFileSync(path.resolve(outDir, 'fluids.hta'), htaHtml, 'utf8');
     }
 
     console.log('Built unity to ' + outDir);
     console.log(' - ' + htmlName + ' (' + Buffer.byteLength(minified.code, 'utf8') + ' bytes JS, minified+inlined)');
-    if (ie) console.log(' - fluid.hta (HTA, minified+inlined)');
+    if (ie) console.log(' - fluids.hta (HTA, minified+inlined)');
     return;
   }
 
