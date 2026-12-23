@@ -85,12 +85,9 @@ renderer.fluid.u.fill(1);
 renderer.fluid.v.fill(0);
 
 function render() {
-	// process.stdout.write('\x1b[H')
-	// console.clear()
+	renderer.fluid.step()
 	renderer.draw()
+	requestAnimationFrame(render);
 }
 
-requestAnimationFrame(() => {
-	renderer.fluid.step()
-	render()
-});
+render()
