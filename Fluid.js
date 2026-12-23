@@ -138,7 +138,7 @@ class Fluid {
 
 	/** @param {number} iterations */
 	solvePressure(iterations = 24) {
-		const { W, H, divergence: d } = this;
+		const { W, H } = this;
 		let p = this.pressure, q = this.nextPressure;
 		for (let i = 0; i < p.length; i++) p[i] *= 0.8;
 		for (let n = 0; n < iterations; n++) {
@@ -146,7 +146,7 @@ class Fluid {
 				const up = y > 0 ? -W : 0, down = y < H - 1 ? W : 0;
 				for (let x = 0; x < W; x++, i++)
 					q[i] = (p[x > 0 ? i - 1 : i] + p[x < W - 1 ? i + 1 : i]
-						+ p[i + up] + p[i + down] - d[i]) / 4;
+						+ p[i + up] + p[i + down] - this.divergence[i]) / 4;
 			}
 			[p, q] = [q, p];
 		}
