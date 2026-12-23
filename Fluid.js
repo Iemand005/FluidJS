@@ -179,13 +179,11 @@ class Fluid {
 			const fromX = x - midU;
 			const fromY = y - midV;
 
-			next[i] = this.sample(ink, fromX, fromY) * 0.999;
 			nextU[i] = this.sample(u, fromX, fromY) * 0.999;
 			nextV[i] = this.sample(v, fromX, fromY) * 0.999;
 		});
-		;[this.ink, this.next] = [next, ink]
-			;[this.u, this.nextU] = [nextU, u]
-			;[this.v, this.nextV] = [nextV, v]
+		;[this.u, this.nextU] = [nextU, u]
+		;[this.v, this.nextV] = [nextV, v]
 
 		this.diffuseVelocity();
 
@@ -215,6 +213,11 @@ class DyedFluid extends Fluid {
 		const make = () => new Float32Array(width * DYE * height * DYE);
 		this.dye = Array.from({ length: channels }, make);
 		this.spare = Array.from({ length: channels }, make);
+	}
+
+	step() {
+		super.step();
+		this.moveDye();
 	}
 
 	moveDye() {
