@@ -49,8 +49,25 @@ class ColorFluid extends Fluid {
 
 	step() {
 		this.swirl();
-		super.step();
+		this.advect();
+		this.diffuseVelocity();
+		this.calculateDivergence();
+		this.solvePressure();
+		this.projectVelocity();
 		this.moveDye();
+	}
+
+	advect() {
+		const { u, v, nextU, nextV } = this;
+		this.forEach((x, y, i) => {
+			const mx = x - u[i] * 0.5, my = y - v[i] * 0.5;
+			const fx = x - this.sample(u, mx, my);
+			const fy = y - this.sample(v, mx, my);
+			nextU[i] = this.sample(u, fx, fy) * 0.999;
+			nextV[i] = this.sample(v, fx, fy) * 0.999;
+		});
+		this.u = nextU; this.nextU = u;
+		this.v = nextV; this.nextV = v;
 	}
 
 	// carry the colours on the fine grid; the blend is written out for speed
