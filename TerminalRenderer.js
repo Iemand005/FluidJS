@@ -55,11 +55,6 @@ process.stdin.on('data', d => {
 		process.stdout.write('\x1b[?1002l\x1b[?1006l\x1b[?25h')
 		process.exit()
 	}
-	if (s === ' ') {
-		fluid.step()
-		// render()
-		return
-	}
 
 	const m = s.match(/\[<(\d+);(\d+);(\d+)([Mm])/)
 	if (!m) return
@@ -77,7 +72,7 @@ process.stdin.on('data', d => {
 
 	const { W, H } = fluid
 	if (fluid.isInBounds(x, y)) {
-		console.log("hi")
+		// console.log("hi")
 		const i = y * W + x
 		fluid.ink[i] = 1
 
@@ -92,10 +87,10 @@ process.stdin.on('data', d => {
 	}
 	last = { x, y }
 
-	// render()
+	render()
 })
 
 setInterval(() => {
 	fluid.step()
-	// render()
+	render()
 }, 100)
