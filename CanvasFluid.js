@@ -2,7 +2,7 @@ class FluidRenderer extends Graphics2D {
 	constructor() {
 		super();
 		/** @type {import("./Fluid.js").Fluid} */
-		this.fluid = new Fluid(100,100);
+		this.fluid = new Fluid(300,500);
 	}
 
 	draw() {
