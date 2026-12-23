@@ -1,15 +1,19 @@
 const DyedFluid = require("./Fluid.js")
 
-class TerminalRenderer
+class TerminalFluid {
+	constructor() {
+		this.fluid = new DyedFluid(20, 10, 1);
 
-const fluid = new DyedFluid(20, 10, 1)
-const { W, H, u, v } = fluid
+	}
+	
+	resize = () => this.fluid.resize(process.stdout.columns, process.stdout.rows - 1);
+}
+
 
 process.stdin.setRawMode(true)
 process.stdout.write('\x1b[?1002h\x1b[?1006h')
 process.stdout.write('\x1b[?25l')
 
-const resize = () => fluid.resize(process.stdout.columns, process.stdout.rows - 1);
 
 function render() {
 	process.stdout.write('\x1b[H')
