@@ -2,26 +2,28 @@ const DyedFluid = require("./Fluid.js")
 
 class TerminalFluid {
 	constructor() {
+		process.stdin.setRawMode(true);
+		process.stdout.write('\x1b[?1002h\x1b[?1006h');
+		process.stdout.write('\x1b[?25l');
+
 		this.fluid = new DyedFluid(20, 10, 1);
 
+		this.resize();
 	}
 	
 	resize = () => this.fluid.resize(process.stdout.columns, process.stdout.rows - 1);
+	
+	render() {
+		process.stdout.write('\x1b[H')
+		draw()
+	}
 }
 
 
-process.stdin.setRawMode(true)
-process.stdout.write('\x1b[?1002h\x1b[?1006h')
-process.stdout.write('\x1b[?25l')
 
 
-function render() {
-	process.stdout.write('\x1b[H')
-	// console.clear()
-	draw()
-}
 
-resize()
+
 process.stdout.on('resize', resize)
 
 /** @type {{ x: number; y: number; } | null} */
