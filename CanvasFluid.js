@@ -53,11 +53,13 @@ function manhattan2D(x1, y1, x2, y2) {
 /** @type {{ x: number; y: number; } | null} */
 let last = {x:0, y:0};
 
+const scale = 8;
+
 /** @param {MouseEvent} ev */
 function onMouseMove(ev) {
 
-	const x = ev.clientX
-	const y = ev.clientY
+	const x = ev.clientX / scale;
+	const y = ev.clientY / scale;
 	if (renderer.fluid.isInBounds(x, y) && last) {
 		const i = y * renderer.fluid.W + x
 	
