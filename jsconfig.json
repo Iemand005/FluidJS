@@ -5,7 +5,11 @@
 	},
 	"include": [
 		"**/*.js",
-		"*.d.ts"
+		"*.d.ts",
+		"WebGraphics/*.d.ts"
+	],
+	"exclude": [
+		"WebGraphics/*.js"
 	],
 	
 }
