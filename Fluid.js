@@ -91,6 +91,13 @@ class Fluid {
 		;[this.v, this.nextV] = [this.nextV, v]
 	}
 
+	calculateDivergence( ) {
+		for (let y = 0; y < H; y++) {
+			for (let x = 0; x < W; x++) {
+			}
+		}
+	}
+
 	step() {
 		const { W, H, u, v, ink, next, nextU, nextV } = this
 		for (let y = 0; y < H; y++) {
