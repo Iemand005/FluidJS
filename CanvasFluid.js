@@ -95,7 +95,7 @@ const toGrid = (ev) => {
 const colour = (h) => [0, 2, 4].map((k) => (0.5 + 0.5 * Math.cos(h + k)) ** 2);
 
 canvas.addEventListener("pointerdown", (ev) => {
-	canvas.setPointerCapture(ev.pointerId);
+	if (typeof canvas.setPointerCapture === "function") canvas.setPointerCapture(ev.pointerId);
 	hue += 1.7;
 	const [x, y] = toGrid(ev);
 	pointers[ev.pointerId] = { x, y, hue };
