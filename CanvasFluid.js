@@ -23,8 +23,8 @@ function onMouseMove(ev) {
 		renderer.fluid.u[i] = x - last.x
 		renderer.fluid.v[i] = y - last.y
 	
-		last = { x: ev.clientX, y: ev.clientY };
 	}
+	last = { x: ev.clientX, y: ev.clientY };
 }
 
 /** @type {HTMLCanvasElement} */
