@@ -16,9 +16,13 @@ class TerminalFluid {
 	 * @type {{ x: number; y: number } | null} */
 	last = null
 
-	/** @param {number} channels */
-	constructor(channels) {
+	/**
+	 * @param {number} channels
+	 * @param {boolean} solid blocks instead of characters
+	 */
+	constructor(channels, solid) {
 		this.channels = channels
+		this.solid = solid
 		this.resize()
 
 		process.stdin.setRawMode(true)
@@ -99,6 +103,7 @@ class TerminalFluid {
 	render() {
 		const { W, H } = this.fluid
 		let frame = '\x1b[H'
+		this.lastColor = ''
 		for (let y = 0; y < H; y++) {
 			for (let x = 0; x < W; x++)
 				frame += this.cell(y * W + x)
@@ -110,6 +115,33 @@ class TerminalFluid {
 	/** @param {number} value */
 	shade(value) {
 		return SHADES[Math.round(Math.min(1, value) * (SHADES.length - 1))]
+	}
+
+	/**
+	 * a solid block in the given colour, each value 0 to 1
+	 * @param {number} r
+	 * @param {number} g
+	 * @param {number} b
+	 */
+	block(r, g, b) {
+		// rounded to steps of 8 so neighbours share colours and frames stay small
+		const byte = (value) => Math.round(Math.min(1, value) * 31) * 8
+		const R = byte(r), G = byte(g), B = byte(b)
+		if (R + G + B === 0) return ' '
+		return this.color(R, G, B) + '█'
+	}
+
+	/**
+	 * escape code, only when the colour changes (needs truecolor)
+	 * @param {number} r
+	 * @param {number} g
+	 * @param {number} b
+	 */
+	color(r, g, b) {
+		const code = `\x1b[38;2;${r};${g};${b}m`
+		if (code === this.lastColor) return ''
+		this.lastColor = code
+		return code
 	}
 
 	// subclasses decide what gets painted and how it looks
@@ -128,8 +160,8 @@ class TerminalFluid {
 }
 
 class MonoTerminalFluid extends TerminalFluid {
-	constructor() {
-		super(1)
+	constructor(solid = false) {
+		super(1, solid)
 	}
 
 	ink() {
@@ -138,13 +170,14 @@ class MonoTerminalFluid extends TerminalFluid {
 
 	/** @param {number} i */
 	cell(i) {
-		return this.shade(this.fluid.dye[0][i])
+		const value = this.fluid.dye[0][i]
+		return this.solid ? this.block(value, value, value) : this.shade(value)
 	}
 }
 
 class ColorTerminalFluid extends TerminalFluid {
-	constructor() {
-		super(3)
+	constructor(solid = false) {
+		super(3, solid)
 		this.hue = 0
 	}
 
@@ -160,16 +193,18 @@ class ColorTerminalFluid extends TerminalFluid {
 	/** @param {number} i */
 	cell(i) {
 		const [r, g, b] = this.fluid.dye
+		if (this.solid) return this.block(r[i], g[i], b[i])
+
 		const max = Math.max(r[i], g[i], b[i])
 		const char = this.shade(max)
 		if (char === ' ') return char
 		// character shows brightness, escape code shows hue (needs truecolor)
 		const k = 255 / max
-		return `\x1b[38;2;${r[i] * k | 0};${g[i] * k | 0};${b[i] * k | 0}m${char}`
+		return this.color(r[i] * k | 0, g[i] * k | 0, b[i] * k | 0) + char
 	}
 }
 
-// node TerminalFluid.js        black and white
-// node TerminalFluid.js color  coloured
-if (process.argv[2] === 'color') new ColorTerminalFluid()
-else new MonoTerminalFluid()
+// node TerminalFluid.js [color] [solid]
+const solid = process.argv.includes('solid')
+if (process.argv.includes('color')) new ColorTerminalFluid(solid)
+else new MonoTerminalFluid(solid)
