@@ -90,7 +90,7 @@ function render() {
 	renderer.draw()
 }
 
-setInterval(() => {
+requestAnimationFrame(() => {
 	renderer.fluid.step()
 	render()
-}, 100)
+});
