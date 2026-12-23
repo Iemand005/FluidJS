@@ -1,6 +1,7 @@
 class FluidRenderer extends Graphics2D {
 	constructor() {
 		super();
+		/** @type {import("./Fluid.js").Fluid} */
 		this.fluid = new Fluid;
 	}
 }
@@ -16,12 +17,14 @@ function onMouseMove(ev) {
 
 	const x = ev.clientX
 	const y = ev.clientY
-	const i = y * W + x
-
-	renderer.fluid.u[i] = x - last.x
-	renderer.fluid.v[i] = y - last.y
-
-	last = { x: ev.clientX, y: ev.clientY };
+	if (renderer.fluid.isInBounds(x, y)) {
+		const i = y * renderer.fluid.W + x
+	
+		renderer.fluid.u[i] = x - last.x
+		renderer.fluid.v[i] = y - last.y
+	
+		last = { x: ev.clientX, y: ev.clientY };
+	}
 }
 
 /** @type {HTMLCanvasElement} */
