@@ -3,7 +3,9 @@ const path = require('path');
 const babel = require('@babel/core');
 
 const root = __dirname;
-const outDirName = process.argv[2] || 'docs';
+const args = process.argv.slice(2);
+const unity = args.includes('--unity');
+const outDirName = (args.find((a) => !a.startsWith('--')) || 'docs');
 const outDir = path.resolve(root, outDirName);
 const indexPath = path.resolve(root, 'index.html');
 
@@ -29,28 +31,31 @@ function copyDir(srcDir, destDir) {
   }
 }
 
-const html = read(indexPath);
-
-// Collect local script src attributes in order.
-const scriptRe = /<script\b([^>]*)>\s*<\/script>/gi;
-const srcRe = /\bsrc\s*=\s*(["'])(.*?)\1/i;
-const scripts = [];
-let match;
-while ((match = scriptRe.exec(html)) !== null) {
-  const attrs = match[1] || '';
-  const srcMatch = attrs.match(srcRe);
-  if (!srcMatch) continue;
-  const src = srcMatch[2];
-  if (isLocalSrc(src)) scripts.push(src);
+function collectLocalScripts(html) {
+  const scriptRe = /<script\b([^>]*)>\s*<\/script>/gi;
+  const srcRe = /\bsrc\s*=\s*(["'])(.*?)\1/i;
+  const scripts = [];
+  let match;
+  while ((match = scriptRe.exec(html)) !== null) {
+    const attrs = match[1] || '';
+    const srcMatch = attrs.match(srcRe);
+    if (!srcMatch) continue;
+    const src = srcMatch[2];
+    if (isLocalSrc(src)) scripts.push(src);
+  }
+  return scripts;
 }
 
-if (scripts.length === 0) {
-  console.error('No local scripts found in index.html');
-  process.exit(1);
+function stripLocalScripts(html) {
+  const srcRe = /\bsrc\s*=\s*(["'])(.*?)\1/i;
+  return html.replace(/<script\b([^>]*)>\s*<\/script>\s*/gi, (full, attrs) => {
+    const srcMatch = (attrs || '').match(srcRe);
+    if (!srcMatch) return full;
+    const src = srcMatch[2];
+    if (isLocalSrc(src)) return '';
+    return full;
+  });
 }
-
-console.log('Bundling scripts in order:');
-scripts.forEach((s) => console.log(' - ' + s));
 
 const polyfill = `// ---- IE11 polyfills ----
 if (typeof Math.hypot !== 'function') {
@@ -92,60 +97,115 @@ if (!window.performance.now) {
     return new Date().getTime();
   };
 }
+(function() {
+  var last = 0;
+  var vendors = ['ms', 'moz', 'webkit', 'o'];
+  for (var x = 0; x < vendors.length && !window.requestAnimationFrame; ++x) {
+    window.requestAnimationFrame = window[vendors[x] + 'RequestAnimationFrame'];
+    window.cancelAnimationFrame = window[vendors[x] + 'CancelAnimationFrame'] || window[vendors[x] + 'CancelRequestAnimationFrame'];
+  }
+  if (!window.requestAnimationFrame) {
+    window.requestAnimationFrame = function(callback) {
+      var curr = new Date().getTime();
+      var timeToCall = Math.max(0, 16 - (curr - last));
+      var id = window.setTimeout(function() { callback(curr + timeToCall); }, timeToCall);
+      last = curr + timeToCall;
+      return id;
+    };
+  }
+  if (!window.cancelAnimationFrame) {
+    window.cancelAnimationFrame = function(id) { clearTimeout(id); };
+  }
+}());
 `;
 
-const combined = scripts.map((src) => {
-  const abs = path.resolve(root, src);
-  if (!fs.existsSync(abs)) {
-    throw new Error('Script not found: ' + src);
+async function main() {
+  const html = read(indexPath);
+  // Unity mode bakes only the classes needed for the canvas demo.
+  const scripts = unity
+    ? ['Fluid.js', 'WebGraphics/Graphics.js', 'WebGraphics/Graphics2D.js', 'CanvasFluid.js']
+    : collectLocalScripts(html);
+
+  if (scripts.length === 0) {
+    console.error('No local scripts found in index.html');
+    process.exit(1);
   }
-  return '// ---- ' + src + ' ----\n' + read(abs) + '\n';
-}).join('\n');
 
-const result = babel.transformSync(combined, {
-  babelrc: false,
-  configFile: path.resolve(root, 'babel.config.json'),
-  filename: 'bundle.js',
-  sourceMaps: false,
-  comments: false,
-  compact: false
+  console.log((unity ? 'Unity build' : 'Build') + ' - bundling scripts in order:');
+  scripts.forEach((s) => console.log(' - ' + s));
+
+  const combined = scripts.map((src) => {
+    const abs = path.resolve(root, src);
+    if (!fs.existsSync(abs)) {
+      throw new Error('Script not found: ' + src);
+    }
+    return '// ---- ' + src + ' ----\n' + read(abs) + '\n';
+  }).join('\n');
+
+  const result = babel.transformSync(combined, {
+    babelrc: false,
+    configFile: path.resolve(root, 'babel.config.json'),
+    filename: 'bundle.js',
+    sourceMaps: false,
+    comments: false,
+    compact: false
+  });
+
+  if (!result || typeof result.code !== 'string') {
+    throw new Error('Babel did not return compiled code.');
+  }
+
+  ensureDir(outDir);
+
+  if (unity) {
+    const terser = require('terser');
+    const minified = await terser.minify(polyfill + result.code, {
+      ecma: 5,
+      compress: {
+        defaults: true,
+        passes: 2
+      },
+      mangle: true,
+      format: {
+        comments: false
+      }
+    });
+    if (minified.error) throw minified.error;
+    if (typeof minified.code !== 'string') throw new Error('Terser did not return code.');
+
+    const outHtml = stripLocalScripts(html).replace(/<\/body>/i, '\t<script>' + minified.code + '</script>\n</body>');
+    fs.writeFileSync(path.resolve(outDir, 'index.unity.html'), outHtml, 'utf8');
+
+    console.log('Built unity to ' + outDir);
+    console.log(' - index.unity.html (' + Buffer.byteLength(minified.code, 'utf8') + ' bytes JS, minified+inlined)');
+    return;
+  }
+
+  const output = polyfill + result.code;
+  fs.writeFileSync(path.resolve(outDir, 'app.js'), output, 'utf8');
+
+  let outHtml = stripLocalScripts(html);
+  const bundleTag = '\t<script src="app.js"></script>\n';
+  if (/<\/body>/i.test(outHtml)) {
+    outHtml = outHtml.replace(/<\/body>/i, bundleTag + '</body>');
+  } else {
+    outHtml += '\n' + bundleTag;
+  }
+  fs.writeFileSync(path.resolve(outDir, 'index.html'), outHtml, 'utf8');
+
+  // Copy WebGraphics folder as-is (already IE-compatible source, useful for reference).
+  const webGraphicsSrc = path.resolve(root, 'WebGraphics');
+  if (fs.existsSync(webGraphicsSrc)) {
+    copyDir(webGraphicsSrc, path.resolve(outDir, 'WebGraphics'));
+    console.log('Copied WebGraphics/');
+  }
+
+  console.log('Built to ' + outDir);
+  console.log(' - index.html');
+  console.log(' - app.js');
+}
+
+main().catch((err) => {
+  console.error(err && err.stack ? err.stack : err);
+  process.exit(1);
 });
-
-if (!result || typeof result.code !== 'string') {
-  throw new Error('Babel did not return compiled code.');
-}
-
-const output = polyfill + result.code;
-
-ensureDir(outDir);
-fs.writeFileSync(path.resolve(outDir, 'app.js'), output, 'utf8');
-
-// Build index.html: remove local scripts, keep external scripts, inject bundle.
-let outHtml = html;
-outHtml = outHtml.replace(/<script\b([^>]*)>\s*<\/script>\s*/gi, (full, attrs) => {
-  const srcMatch = (attrs || '').match(srcRe);
-  if (!srcMatch) return full;
-  const src = srcMatch[2];
-  if (isLocalSrc(src)) return '';
-  return full;
-});
-
-const bundleTag = '\t<script src="app.js"></script>\n';
-if (/<\/body>/i.test(outHtml)) {
-  outHtml = outHtml.replace(/<\/body>/i, bundleTag + '</body>');
-} else {
-  outHtml += '\n' + bundleTag;
-}
-
-fs.writeFileSync(path.resolve(outDir, 'index.html'), outHtml, 'utf8');
-
-// Copy WebGraphics folder as-is (already IE-compatible source, useful for reference).
-const webGraphicsSrc = path.resolve(root, 'WebGraphics');
-if (fs.existsSync(webGraphicsSrc)) {
-  copyDir(webGraphicsSrc, path.resolve(outDir, 'WebGraphics'));
-  console.log('Copied WebGraphics/');
-}
-
-console.log('Built to ' + outDir);
-console.log(' - index.html');
-console.log(' - app.js');
