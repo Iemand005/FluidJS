@@ -86,6 +86,12 @@ if (typeof Float32Array === "undefined") {
     return array;
   };
 }
+if (!window.performance) window.performance = {};
+if (!window.performance.now) {
+  window.performance.now = function() {
+    return new Date().getTime();
+  };
+}
 `;
 
 const combined = scripts.map((src) => {
