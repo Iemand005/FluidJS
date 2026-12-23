@@ -62,6 +62,8 @@ class Fluid {
 				const right = u[i + 1];
 				const top = u[i - this.W];
 				const bottom = u[i + this.W];
+
+				const unew = u[i] + () * 0.1;
 			}
 		}
 	}
