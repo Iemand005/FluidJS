@@ -101,6 +101,10 @@ class Fluid {
 				const uright = u[rightPos];
 				const vtop = v[topPos];
 				const vbottom = v[bottomPos];
+				if (!this.isInBounds(x - 1, y - 1) || !this.isInBounds(x + 1, y + 1)) {
+					this.divergence[i] = (uright - uleft) / 2 + (vbottom - vtop) / 2;
+					continue;
+				}
 
 				this.divergence[i] = (uright - uleft) / 2 + (vbottom - vtop) / 2;
 			}
