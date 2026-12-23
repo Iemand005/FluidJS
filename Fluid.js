@@ -59,7 +59,7 @@ class Fluid {
 			for (let x = 0; x < this.W; x++) {
 				const i = y * this.W + x;
 				const [leftPos, rightPos, topPos, bottomPos] = [i - 1, i + 1, i - this.W, i + this.W];
-				if (!this.isInBounds(leftPos, topPos) || !this.isInBounds(rightPos, bottomPos)) continue;
+				if (!this.isInBounds(x - 1, y - 1) || !this.isInBounds(x + 1, y + 1)) continue;
 				const uleft = u[leftPos];
 				const uright = u[rightPos];
 				const utop = u[topPos];
