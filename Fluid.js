@@ -99,9 +99,6 @@ class Fluid {
 				const fromX = x - midU;
 				const fromY = y - midV;
 
-				// if (Math.abs(u[me]) > 10 || Math.abs(v[me]) > 10)
-    // console.log(x, y, u[me], v[me]);
-
 				next[me] = this.sample(ink, fromX, fromY) * 0.999;
 				nextU[me] = this.sample(u, fromX, fromY) * 0.999;
 				nextV[me] = this.sample(v, fromX, fromY) * 0.999;
@@ -110,6 +107,8 @@ class Fluid {
 		;[this.ink, this.next] = [next, ink]
 		;[this.u, this.nextU] = [nextU, u]
 		;[this.v, this.nextV] = [nextV, v]
+
+		this.diffuseVelocity();
 	}
 
 	/**
