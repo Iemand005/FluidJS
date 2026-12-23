@@ -3,8 +3,8 @@ const DyedFluid = require("./Fluid.js")
 const SHADES = ' .:-=+*#%@'
 
 // tweak these to change the feel
-const FORCE = 0.25    // how hard the mouse pushes
-const DRAG = 0.95     // velocity kept each step: lower = settles sooner
+const FORCE = 0.4     // how hard the mouse pushes
+const DRAG = 0.99     // velocity kept each step: lower = settles sooner
 const FADE = 0.995    // dye kept each step
 const FPS = 30
 
