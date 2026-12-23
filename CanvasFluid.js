@@ -55,7 +55,7 @@ function onMouseMove(ev) {
 		const i = y * renderer.fluid.W + x
 	
 		renderer.fluid.ink[i] = 1
-		for (let offX = x - 2; offX <= x + 2; offX++) for (let offY = y - 2; offY <= y + 2; offY++) if (renderer.fluidohbr.isInBounds(offX, offY)) {
+		for (let offX = x - 2; offX <= x + 2; offX++) for (let offY = y - 2; offY <= y + 2; offY++) if (renderer.fluid.isInBounds(offX, offY)) {
 			const i = offY * renderer.fluid.W + offX
 			renderer.fluid.ink[i] = 1 / Math.max(1, manhattan2D(x, y, offX, offY))
 		}
