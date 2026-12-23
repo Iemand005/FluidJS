@@ -81,7 +81,7 @@ if (typeof Array.from !== 'function') {
 }
 `;
 
-const combined = polyfill + scripts.map((src) => {
+const combined = scripts.map((src) => {
   const abs = path.resolve(root, src);
   if (!fs.existsSync(abs)) {
     throw new Error('Script not found: ' + src);
@@ -102,8 +102,10 @@ if (!result || typeof result.code !== 'string') {
   throw new Error('Babel did not return compiled code.');
 }
 
+const output = polyfill + result.code;
+
 ensureDir(outDir);
-fs.writeFileSync(path.resolve(outDir, 'app.js'), result.code, 'utf8');
+fs.writeFileSync(path.resolve(outDir, 'app.js'), output, 'utf8');
 
 // Build index.html: remove local scripts, keep external scripts, inject bundle.
 let outHtml = html;
