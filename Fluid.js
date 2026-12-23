@@ -11,7 +11,7 @@ class Fluid {
 	 * @param {number} h
 	 */
 	constructor(w, h) {
-		this.diffusionCoefficient = 0.5;
+		this.diffusionCoefficient = 0.1;
 
 		this.W = w
 		this.H = h
@@ -188,7 +188,7 @@ class Fluid {
 		this.diffuseVelocity();
 
 		this.calculateDivergence();
-		this.solvePressure(100);
+		this.solvePressure(20);
 		this.projectVelocity();
 		// console.log(this.maxDivergence());
 	}
