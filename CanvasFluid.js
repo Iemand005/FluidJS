@@ -60,8 +60,9 @@ function onMouseMove(ev) {
 			renderer.fluid.ink[i] = 1 / Math.max(1, manhattan2D(x, y, offX, offY))
 		}
 
-		renderer.fluid.u[i] = x - last.x
-		renderer.fluid.v[i] = y - last.y
+		// console.log(x - last.x)
+		renderer.fluid.u[i] = (x - last.x)* 100
+		renderer.fluid.v[i] = (y - last.y)* 100
 	
 	}
 	last = { x, y };
