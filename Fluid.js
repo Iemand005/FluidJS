@@ -68,51 +68,45 @@ class Fluid {
 
 	diffuseVelocity() {
 		const { u, v } = this;
-		this.
-		for (let y = 0; y < this.H; y++) {
-			for (let x = 0; x < this.W; x++) {
-				const i = y * this.W + x;
-				if (!this.isInBounds(x - 1, y - 1) || !this.isInBounds(x + 1, y + 1)) {
-					this.nextU[i] = 0;
-					this.nextV[i] = 0;
-					continue;
-				}
-				const [leftPos, rightPos, topPos, bottomPos] = [i - 1, i + 1, i - this.W, i + this.W];
-				const uleft = u[leftPos];
-				const uright = u[rightPos];
-				const utop = u[topPos];
-				const ubottom = u[bottomPos];
-				const vleft = v[leftPos];
-				const vright = v[rightPos];
-				const vtop = v[topPos];
-				const vbottom = v[bottomPos];
-
-				const ua = (uleft + uright + utop + ubottom) / 4;
-				this.nextU[i] = u[i] + (ua - u[i]) * this.diffusionCoefficient;
-
-
-				const va = (vleft + vright + vtop + vbottom) / 4;
-				this.nextV[i] = v[i] + (va - v[i]) * this.diffusionCoefficient;
+		this.forEach((x, y, i) => {
+			if (!this.isInBounds(x - 1, y - 1) || !this.isInBounds(x + 1, y + 1)) {
+				this.nextU[i] = 0;
+				this.nextV[i] = 0;
+				return;
 			}
-		}
+			const [leftPos, rightPos, topPos, bottomPos] = [i - 1, i + 1, i - this.W, i + this.W];
+			const uleft = u[leftPos];
+			const uright = u[rightPos];
+			const utop = u[topPos];
+			const ubottom = u[bottomPos];
+			const vleft = v[leftPos];
+			const vright = v[rightPos];
+			const vtop = v[topPos];
+			const vbottom = v[bottomPos];
+	
+			const ua = (uleft + uright + utop + ubottom) / 4;
+			this.nextU[i] = u[i] + (ua - u[i]) * this.diffusionCoefficient;
+	
+	
+			const va = (vleft + vright + vtop + vbottom) / 4;
+			this.nextV[i] = v[i] + (va - v[i]) * this.diffusionCoefficient;
+		});
+
 		;[this.u, this.nextU] = [this.nextU, u]
 		;[this.v, this.nextV] = [this.nextV, v]
 	}
 
 	calculateDivergence() {
 		const {u, v} = this;
-		for (let y = 0; y < this.H; y++) {
-			for (let x = 0; x < this.W; x++) {
-				const i = y * this.W + x;
-				const [leftPos, rightPos, topPos, bottomPos] = [i - 1, i + 1, i - this.W, i + this.W];
-				const uleft = x === 0 ? u[i] :  u[leftPos];
-				const uright = x === this.W - 1 ? u[i] :  u[rightPos];
-				const vtop = y === 0 ? v[i] : v[topPos];
-				const vbottom = y === this.H - 1 ? v[i] : v[bottomPos];
+		this.forEach((x, y, i) => {
+			const [leftPos, rightPos, topPos, bottomPos] = [i - 1, i + 1, i - this.W, i + this.W];
+			const uleft = x === 0 ? u[i] :  u[leftPos];
+			const uright = x === this.W - 1 ? u[i] :  u[rightPos];
+			const vtop = y === 0 ? v[i] : v[topPos];
+			const vbottom = y === this.H - 1 ? v[i] : v[bottomPos];
 
-				this.divergence[i] = (uright - uleft) / 2 + (vbottom - vtop) / 2;
-			}
-		}
+			this.divergence[i] = (uright - uleft) / 2 + (vbottom - vtop) / 2;
+		});
 	}
 
 	jacobiStep() {
