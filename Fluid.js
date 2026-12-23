@@ -1,3 +1,8 @@
+/**
+ * @param {number} a
+ * @param {number} b
+ * @param {number} s
+ */
 const lerp = (a, b, s) => a + (b - a) * s
 
 class Fluid {
