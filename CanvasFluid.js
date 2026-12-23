@@ -39,3 +39,14 @@ canvas.addEventListener("mousedown", function() {
 window.addEventListener("mouseup", function() {
 	window.removeEventListener("mousemove", onMouseMove);
 });
+
+function render() {
+	process.stdout.write('\x1b[H')
+	// console.clear()
+	draw()
+}
+
+setInterval(() => {
+	renderer.fluid.step()
+	render()
+}, 100)
