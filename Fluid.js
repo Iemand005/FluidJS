@@ -29,7 +29,7 @@ class Fluid {
 	isInBounds = (x, y) => x >= 0 && x < this.W && y >= 0 && y < this.H;
 
 	/**
-	 * @param {Float3	2Array} a
+	 * @param {Float32Array} a
 	 * @param {number} x
 	 * @param {number} y
 	 */
