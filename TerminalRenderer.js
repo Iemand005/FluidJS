@@ -76,7 +76,7 @@ process.stdin.on('data', d => {
 	if (!last) return;
 
 	const { W, H } = fluid
-	if (x >= 0 && x < W && y >= 0 && y < H) {
+	if (fluid.isInBounds(x, y)) {
 		const i = y * W + x
 		fluid.ink[i] = 1
 
