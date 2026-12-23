@@ -81,8 +81,8 @@ process.stdin.on('data', d => {
 		if (button === 32 && last) for (let offX = x - 2; offX <= x + 2; offX++) for (let offY = y - 2; offY <= y + 2; offY++) if (fluid.isInBounds(offX, offY)) {
 			const i = offY * W + offX
 			fluid.ink[i] = 1 / Math.max(1, manhattan2D(x, y, offX, offY))
-			fluid.u[i] = x - last.x
-			fluid.v[i] = y - last.y
+			fluid.u[i] += x - last.x
+			fluid.v[i] += y - last.y
 		}
 	}
 	last = { x, y }
