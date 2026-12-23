@@ -14,8 +14,8 @@ let last = null;
 function onMouseMove(ev) {
 	console.log(ev);
 
-	fluid.u[i] = x - last.x
-	fluid.v[i] = y - last.y
+	renderer.fluid.u[i] = x - last.x
+	renderer.fluid.v[i] = y - last.y
 
 	last = { x: ev.clientX, y: ev.clientY };
 }
