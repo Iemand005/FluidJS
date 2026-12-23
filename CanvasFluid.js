@@ -1,7 +1,11 @@
-import Fluid = require("./Fluid")
-
 class FluidRenderer extends Graphics2D {
 
 }
 
-CONST renderer = new FluidRenderer();
+const renderer = new FluidRenderer();
+
+const canvas = renderer.canvas;
+
+document.onload = function() {
+	document.body.appendChild(canvas);
+}
