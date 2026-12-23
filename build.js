@@ -1,10 +1,12 @@
 const fs = require('fs');
 const path = require('path');
-const babel = require('@babel/core');
 
 const root = __dirname;
 const args = process.argv.slice(2);
 const unity = args.includes('--unity');
+const ie = args.includes('--ie');
+const noBabel = args.includes('--no-babel');
+const useBabel = ie && !noBabel;
 const outDirName = (args.find((a) => !a.startsWith('--')) || 'docs');
 const outDir = path.resolve(root, outDirName);
 const indexPath = path.resolve(root, 'index.html');
@@ -121,8 +123,8 @@ if (!window.performance.now) {
 
 async function main() {
   const html = read(indexPath);
-  // Unity mode bakes only the classes needed for the canvas demo.
-  const scripts = unity
+  // Unity/IE builds bake only the sources needed for the canvas demo.
+  const scripts = (unity || ie)
     ? ['Fluid.js', 'WebGraphics/Graphics.js', 'WebGraphics/Graphics2D.js', 'CanvasFluid.js']
     : collectLocalScripts(html);
 
@@ -131,7 +133,8 @@ async function main() {
     process.exit(1);
   }
 
-  console.log((unity ? 'Unity build' : 'Build') + ' - bundling scripts in order:');
+  const modeLabel = ie ? 'IE build' : (useBabel ? 'Babel build' : 'ES6 build');
+  console.log(modeLabel + ' - bundling scripts in order:');
   scripts.forEach((s) => console.log(' - ' + s));
 
   const combined = scripts.map((src) => {
@@ -142,30 +145,38 @@ async function main() {
     return '// ---- ' + src + ' ----\n' + read(abs) + '\n';
   }).join('\n');
 
-  const result = babel.transformSync(combined, {
-    babelrc: false,
-    configFile: path.resolve(root, 'babel.config.json'),
-    filename: 'bundle.js',
-    sourceMaps: false,
-    comments: false,
-    compact: false
-  });
-
-  if (!result || typeof result.code !== 'string') {
-    throw new Error('Babel did not return compiled code.');
+  let code = combined;
+  if (useBabel) {
+    const babel = require('@babel/core');
+    const result = babel.transformSync(combined, {
+      babelrc: false,
+      configFile: path.resolve(root, 'babel.config.json'),
+      filename: 'bundle.js',
+      sourceMaps: false,
+      comments: false,
+      compact: false
+    });
+    if (!result || typeof result.code !== 'string') {
+      throw new Error('Babel did not return compiled code.');
+    }
+    code = result.code;
   }
+
+  const withPolyfill = ie ? (polyfill + code) : code;
 
   ensureDir(outDir);
 
   if (unity) {
     const terser = require('terser');
-    const minified = await terser.minify(polyfill + result.code, {
-      ecma: 5,
+    const minified = await terser.minify(withPolyfill, {
+      ecma: ie ? 5 : 2020,
       compress: {
         defaults: true,
-        passes: 2
+        passes: 3,
+        pure_getters: true,
+        toplevel: true
       },
-      mangle: true,
+      mangle: { toplevel: true },
       format: {
         comments: false
       }
@@ -173,15 +184,36 @@ async function main() {
     if (minified.error) throw minified.error;
     if (typeof minified.code !== 'string') throw new Error('Terser did not return code.');
 
-    const outHtml = stripLocalScripts(html).replace(/<\/body>/i, '\t<script>' + minified.code + '</script>\n</body>');
-    fs.writeFileSync(path.resolve(outDir, 'index.unity.html'), outHtml, 'utf8');
+    const scriptTag = '\t<script>' + minified.code + '</script>\n';
+    const outHtml = stripLocalScripts(html).replace(/<\/body>/i, scriptTag + '</body>');
+    const htmlName = ie ? 'index.unity.html' : 'index.html';
+    fs.writeFileSync(path.resolve(outDir, htmlName), outHtml, 'utf8');
+
+    if (ie) {
+      // HTA build: same inlined bundle, with HTA metadata for IE11 document mode.
+      let htaHtml = outHtml;
+      if (/http-equiv\s*=\s*(["'])X-UA-Compatible\1/i.test(htaHtml)) {
+        htaHtml = htaHtml.replace(/<meta[^>]*http-equiv\s*=\s*(["'])X-UA-Compatible\1[^>]*>/i,
+          '<meta http-equiv="x-ua-compatible" content="IE=11">');
+      } else if (/<head>/i.test(htaHtml)) {
+        htaHtml = htaHtml.replace(/<head>/i, '<head>\n\t<meta http-equiv="x-ua-compatible" content="IE=11">');
+      }
+      if (/<head>/i.test(htaHtml)) {
+        htaHtml = htaHtml.replace(/<head>/i,
+          '<head>\n\t<HTA:APPLICATION APPLICATIONNAME="Fluid" BORDER="thin" CAPTION="yes" SHOWINTASKBAR="yes" SINGLEINSTANCE="no" SYSMENU="yes" SCROLL="no" WINDOWSTATE="normal" />'
+        );
+      }
+      fs.writeFileSync(path.resolve(outDir, 'fluid.hta'), htaHtml, 'utf8');
+    }
 
     console.log('Built unity to ' + outDir);
-    console.log(' - index.unity.html (' + Buffer.byteLength(minified.code, 'utf8') + ' bytes JS, minified+inlined)');
+    console.log(' - ' + htmlName + ' (' + Buffer.byteLength(minified.code, 'utf8') + ' bytes JS, minified+inlined)');
+    if (ie) console.log(' - fluid.hta (HTA, minified+inlined)');
     return;
   }
 
-  const output = polyfill + result.code;
+  // Non-unity: write app.js + index.html (and copy WebGraphics for reference).
+  const output = withPolyfill;
   fs.writeFileSync(path.resolve(outDir, 'app.js'), output, 'utf8');
 
   let outHtml = stripLocalScripts(html);
@@ -193,7 +225,6 @@ async function main() {
   }
   fs.writeFileSync(path.resolve(outDir, 'index.html'), outHtml, 'utf8');
 
-  // Copy WebGraphics folder as-is (already IE-compatible source, useful for reference).
   const webGraphicsSrc = path.resolve(root, 'WebGraphics');
   if (fs.existsSync(webGraphicsSrc)) {
     copyDir(webGraphicsSrc, path.resolve(outDir, 'WebGraphics'));
