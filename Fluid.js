@@ -255,5 +255,5 @@ class DyedFluid extends Fluid {
 }
 
 if (typeof module !== 'undefined') {
-	module.exports = Fluid
+	module.exports = DyedFluid
 }
