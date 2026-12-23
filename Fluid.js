@@ -11,6 +11,8 @@ class Fluid {
 	 * @param {number} h
 	 */
 	constructor(w, h) {
+		this.diffusionCoefficient = 0.1;
+
 		this.W = w
 		this.H = h
 		this.ink = new Float32Array(w * h)
@@ -22,8 +24,6 @@ class Fluid {
 		this.divergence = new Float32Array(w * h)
 		this.pressure = new Float32Array(w * h)
 		this.nextPressure = new Float32Array(w * h)
-
-		this.diffusionCoefficient = 0.1;
 	}
 
 	/**
