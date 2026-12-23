@@ -3,6 +3,9 @@ class FluidRenderer extends Graphics2D {
 		super();
 		/** @type {import("./Fluid.js").Fluid} */
 		this.fluid = new Fluid(100,100);
+
+		this.canvas.style.width = "800px";
+		this.canvas.style.height = "800px";
 	}
 
 	draw() {
