@@ -106,6 +106,9 @@ class FluidRenderer extends Graphics2D {
 			position: "fixed", left: "0", top: "0", width: "100%", height: "100%",
 			touchAction: "none", background: "#000"
 		});
+		/** @type {ColorFluid} */
+		//@ts-ignore
+		this.fluid = undefined;
 		this.resize();
 	}
 
