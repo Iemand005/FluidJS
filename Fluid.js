@@ -58,20 +58,20 @@ class Fluid {
 		for (let y = 0; y < this.H; y++) {
 			for (let x = 0; x < this.W; x++) {
 				const i = y * this.W + x;
-				const [leftPos, rightPos] = [i - 1, i + 1];
-				if (!this.isInBounds(rightPos, y) || !this.isInBounds(leftPos, y)) continue;
+				const [leftPos, rightPos, topPos, bottomPos] = [i - 1, i + 1, i - this.W, i + this.W];
+				if (!this.isInBounds(leftPos, topPos) || !this.isInBounds(rightPos, bottomPos)) continue;
 				const uleft = u[leftPos];
 				const uright = u[rightPos];
-				const utop = u[i - this.W];
-				const ubottom = u[i + this.W];
+				const utop = u[topPos];
+				const ubottom = u[bottomPos];
 
 				const ua = (uleft + uright + utop + ubottom) / 4;
 				this.nextU[i] = u[i] + (ua - u[i]) * .1;
 
 				const vleft = v[leftPos];
 				const vright = v[rightPos];
-				const vtop = v[i - this.W];
-				const vbottom = v[i + this.W];
+				const vtop = v[topPos];
+				const vbottom = v[bottomPos];
 
 				const va = (vleft + vright + vtop + vbottom) / 4;
 				this.nextV[i] = v[i] + (va - v[i]) * .1;
