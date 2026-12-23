@@ -1,11 +1,11 @@
 class FluidRenderer extends Graphics2D {
-	constructor() {
+	constructor(width, height, scale) {
 		super();
 		/** @type {import("./Fluid.js").Fluid} */
-		this.fluid = new Fluid(100,100);
+		this.fluid = new Fluid(width, height);
 
-		this.canvas.style.width = "800px";
-		this.canvas.style.height = "800px";
+		this.canvas.style.width = width * scale + "px";
+		this.canvas.style.height = height * scale + "px";
 	}
 
 	draw() {
@@ -35,7 +35,7 @@ class FluidRenderer extends Graphics2D {
 	}
 }
 
-const renderer = new FluidRenderer();
+const renderer = new FluidRenderer(100, 100, 8);
 
 /**
  * @param {number} x1
