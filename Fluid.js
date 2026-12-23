@@ -15,8 +15,8 @@ class Fluid {
 
 		this.W = w;
 		this.H = h;
-		this.ink = this.makeArray();
-		this.next = this.makeArray();
+		// this.ink = this.makeArray();
+		// this.next = this.makeArray();
 		this.u = this.makeArray();
 		this.v = this.makeArray();
 		this.nextU = this.makeArray();
@@ -35,8 +35,8 @@ class Fluid {
 	resize(w, h) {
 		this.W = w;
 		this.H = h;
-		this.ink = this.makeArray();
-		this.next = this.makeArray();
+		// this.ink = this.makeArray();
+		// this.next = this.makeArray();
 		this.u = this.makeArray();
 		this.nextU = this.makeArray();
 		this.v = this.makeArray();
@@ -168,7 +168,7 @@ class Fluid {
 	}
 
 	step() {
-		const { u, v, ink, next, nextU, nextV } = this
+		const { u, v, nextU, nextV } = this
 		this.forEach((x, y, i) => {
 			const midX = x - u[i] * 0.5;
 			const midY = y - v[i] * 0.5;
