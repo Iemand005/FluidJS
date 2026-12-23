@@ -113,8 +113,8 @@ class FluidRenderer extends Graphics2D {
 	}
 
 	/**
-	 * @param {number} [w]
-	 * @param {number} [h]
+	 * @param {number} [width]
+	 * @param {number} [height]
 	 */
 	resize(width, height) {
 		const sw = Math.max(1, window.innerWidth), sh = Math.max(1, window.innerHeight);
@@ -123,12 +123,13 @@ class FluidRenderer extends Graphics2D {
 		const short = Math.min(sw, sh);
 		const w = Math.round(GRID * Math.min(sw / short, 2.5));
 		const h = Math.round(GRID * Math.min(sh / short, 2.5));
-		if (this.fluid && this.fluid.W === w && this.fluid.H === h) return;
+		if (this.fluid && this.fluid.W === w && this.fluid.H === h) return 1;
 		/** @type {ColorFluid} */
 		this.fluid = new ColorFluid(w, h);
 		this.small.width = w * DYE;
 		this.small.height = h * DYE;
 		this.imageData = this.smallCtx.createImageData(w * DYE, h * DYE);
+		return 1;
 	}
 
 	draw() {
