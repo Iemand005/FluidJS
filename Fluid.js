@@ -99,11 +99,10 @@ class Fluid {
 	calculateDivergence() {
 		const {u, v} = this;
 		this.forEach((x, y, i) => {
-			const [leftPos, rightPos, topPos, bottomPos] = [i - 1, i + 1, i - this.W, i + this.W];
-			const uleft = x === 0 ? u[i] :  u[leftPos];
-			const uright = x === this.W - 1 ? u[i] :  u[rightPos];
-			const vtop = y === 0 ? v[i] : v[topPos];
-			const vbottom = y === this.H - 1 ? v[i] : v[bottomPos];
+			const uleft = x === 0 ? u[i] :  u[i - 1];
+			const uright = x === this.W - 1 ? u[i] :  u[i + 1];
+			const vtop = y === 0 ? v[i] : v[i - this.W];
+			const vbottom = y === this.H - 1 ? v[i] : v[i + this.W];
 
 			this.divergence[i] = (uright - uleft) / 2 + (vbottom - vtop) / 2;
 		});
@@ -111,20 +110,14 @@ class Fluid {
 
 	jacobiStep() {
 		const {pressure} = this;
-		for (let y = 0; y < this.H; y++) {
-			for (let x = 0; x < this.W; x++) {
-				const i = y * this.W + x;
-				const [leftPos, rightPos, topPos, bottomPos] = [i - 1, i + 1, i - this.W, i + this.W];
-				const pLeft = x === 0 ? pressure[i] : pressure[leftPos];
-				const pRight =  x === this.W - 1 ? pressure[i] : pressure[rightPos];
-				const pTop = y === 0 ? pressure[i] : pressure[topPos];
-				const pBottom =  y === this.H - 1 ? pressure[i] : pressure[bottomPos];
+		this.forEach((x, y, i) => {
+			const pLeft = x === 0 ? pressure[i] : pressure[i - 1];
+			const pRight =  x === this.W - 1 ? pressure[i] : pressure[i + 1];
+			const pTop = y === 0 ? pressure[i] : pressure[i - this.W];
+			const pBottom =  y === this.H - 1 ? pressure[i] : pressure[i + this.W];
 
-				this.nextPressure[i] = ((pLeft + pRight + pBottom + pTop) - this.divergence[i])/4
-
-				
-			}
-		}
+			this.nextPressure[i] = ((pLeft + pRight + pBottom + pTop) - this.divergence[i])/4
+		});
 		;[this.pressure, this.nextPressure] = [this.nextPressure, this.pressure]
 	}
 
