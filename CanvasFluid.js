@@ -52,7 +52,7 @@ class FluidRenderer extends Graphics2D {
 				+ (y > 0 ? lum(i - W) : 0) - (y < H - 1 ? lum(i + W) : 0);
 			const light = Math.max(0.6, Math.min(1.4, 1 + slope * 0.25));
 			for (let c = 0; c < 3; c++)
-				px[i * 4 + c] = 255 * (1 - Math.exp(-rgb[c][i] * light * 1.6));
+				px[i * 4 + c] = 255 * (1 - Math.exp(-dye[c][i] * light * 1.6));
 			px[i * 4 + 3] = 255;
 		}
 		this.smallCtx.putImageData(this.imageData, 0, 0);
@@ -62,7 +62,7 @@ class FluidRenderer extends Graphics2D {
 		ctx.filter = "none";
 		ctx.drawImage(this.small, 0, 0, canvas.width, canvas.height);
 		ctx.globalCompositeOperation = "lighter";   // glow
-		ctx.filter = "blur(8px)";
+		// ctx.filter = "blur(8px)";
 		ctx.globalAlpha = GLOW;
 		ctx.drawImage(this.small, 0, 0, canvas.width, canvas.height);
 		ctx.globalAlpha = 1;
