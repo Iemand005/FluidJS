@@ -17,6 +17,6 @@ canvas.addEventListener("mousedown", function() {
 	window.addEventListener("mousemove", onMouseMove);
 });
 
-canvas.addEventListener("mouseup", function() {
+window.addEventListener("mouseup", function() {
 	window.removeEventListener("mousemove", onMouseMove);
 });
