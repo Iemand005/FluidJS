@@ -242,7 +242,7 @@ class DyedFluid extends Fluid {
 	 * @param {number} radius
 	 * @param {number} w
 	 * @param {number} h
-	 * @param {number} paint
+	 * @param {(i: number, k: number) => void} paint
 	 */
 	brush(x, y, radius, w, h, paint) {
 		const r = radius * 2;
