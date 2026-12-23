@@ -113,12 +113,12 @@ class Fluid {
 			for (let x = 0; x < this.W; x++) {
 				const i = y * this.W + x;
 				const [leftPos, rightPos, topPos, bottomPos] = [i - 1, i + 1, i - this.W, i + this.W];
-				const uleft = pressure[leftPos];
-				const pressureright = pressure[rightPos];
-				const vtop = pressure[topPos];
-				const pressurebottom = pressure[bottomPos];
+				const pLeft = pressure[leftPos];
+				const pRight = pressure[rightPos];
+				const pTop = pressure[topPos];
+				const pBottom = pressure[bottomPos];
 
-				this.nextPressure[i] = ((uleft + pressureright + pressurebottom + vtop) - this.divergence[i])/4
+				this.nextPressure[i] = ((pLeft + pRight + pBottom + pTop) - this.divergence[i])/4
 
 				
 			}
