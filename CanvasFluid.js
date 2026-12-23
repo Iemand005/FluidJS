@@ -58,8 +58,8 @@ const scale = 8;
 /** @param {MouseEvent} ev */
 function onMouseMove(ev) {
 
-	const x = ev.clientX / scale;
-	const y = ev.clientY / scale;
+	const x = Math.floor(ev.offsetX / scale);
+	const y = Math.floor(ev.offsetY / scale);
 	if (renderer.fluid.isInBounds(x, y) && last) {
 		const i = y * renderer.fluid.W + x
 	
