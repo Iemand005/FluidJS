@@ -222,6 +222,17 @@ class DyedFluid extends Fluid {
 		this.curl = this.makeArray();
 	}
 
+	/**
+	 * @param {number} w
+	 * @param {number} h
+	 */
+	resize(w, h) {
+		super.resize(w, h);
+		const make = () => new Float32Array(w * this.scale * h * this.scale);
+		this.dye = this.dye.map(make);
+		this.spare = this.spare.map(make);
+	}
+
 	step() {
 		super.step();
 		this.moveDye();
