@@ -20,6 +20,10 @@ class Fluid {
 		this.nextU = new Float32Array(w * h)
 		this.nextV = new Float32Array(w * h)
 
+		this.divergence = new Float32Array(w * h)
+		this.pressure = new Float32Array(w * h)
+		this.nextPressure = new Float32Array(w * h)
+
 		this.diffusionCoefficient = 0.1;
 	}
 
