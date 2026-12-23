@@ -228,6 +228,13 @@ class DyedFluid extends Fluid {
 		});
 	}
 
+	brush(x, y, radius, w, h, paint) {
+		const r = radius * 2;
+		for (let cy = Math.max(0, Math.floor(y - r)); cy <= Math.min(h - 1, y + r); cy++)
+			for (let cx = Math.max(0, Math.floor(x - r)); cx <= Math.min(w - 1, x + r); cx++)
+				paint(cy * w + cx, Math.exp(-((cx - x) ** 2 + (cy - y) ** 2) / (radius * radius)));
+	}
+
 	moveDye() {
 		const { u, v, W, H, dye, spare, scale, fade } = this;
 		const w = W * scale, h = H * scale;
