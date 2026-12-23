@@ -95,7 +95,7 @@ class Fluid {
 		const {u, v} = this;
 		for (let y = 0; y < this.H; y++) {
 			for (let x = 0; x < this.W; x++) {
-
+				const i = y * this.W + x;
 				const [leftPos, rightPos, topPos, bottomPos] = [i - 1, i + 1, i - this.W, i + this.W];
 				const uleft = u[leftPos];
 				const uright = u[rightPos];
