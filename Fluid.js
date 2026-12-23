@@ -99,12 +99,10 @@ class Fluid {
 				const [leftPos, rightPos, topPos, bottomPos] = [i - 1, i + 1, i - this.W, i + this.W];
 				const uleft = u[leftPos];
 				const uright = u[rightPos];
-				const utop = u[topPos];
-				const ubottom = u[bottomPos];
-				const vleft = v[leftPos];
-				const vright = v[rightPos];
 				const vtop = v[topPos];
 				const vbottom = v[bottomPos];
+
+				this.divergence[i] = (uright - uleft) / 2 + (vbottom - vtop) / 2;
 			}
 		}
 	}
