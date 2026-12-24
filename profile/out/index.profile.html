@@ -89,6 +89,8 @@ if (!window.performance.now) {
 function _maybeArrayLike(e, a, t) { if (a && !Array.isArray(a) && "number" == typeof a.length) { var i = a.length; return _arrayLikeToArray(a, void 0 !== t && t < i ? t : i); } return e(a, t); }
 function _slicedToArray(e, i) { return _iterableToArrayLimit(e, i) || _unsupportedIterableToArray(e, i) || _nonIterableRest(); }
 function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _unsupportedIterableToArray(t, e) { if (t) { if ("string" == typeof t) return _arrayLikeToArray(t, e); var o = {}.toString.call(t).slice(8, -1); return "Object" === o && t.constructor && (o = t.constructor.name), "Map" === o || "Set" === o ? Array.from(t) : "Arguments" === o || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(o) ? _arrayLikeToArray(t, e) : void 0; } }
+function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
 function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (Array.isArray(r) && (null == t || t === ("undefined" != typeof Symbol && [][Symbol.iterator]) || t === []["@@iterator"])) return r; if (null != t) { var e, n, i, a, o = [], u = !0, f = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; u = !1; } else for (; !(u = (e = i.call(t)).done) && (o.push(e.value), o.length !== l); u = !0); } catch (r) { f = !0, n = r; } finally { try { if (!u && null != (a = t.return) && (a = a.call(t), Object(a) !== a)) return; } finally { if (f) throw n; } } return o; } }
 function _inherits(t, r) { if ("function" != typeof r && null !== r) throw new TypeError("Super expression must either be null or a function"); t.prototype = Object.create(r && r.prototype, { constructor: { value: t, writable: !0, configurable: !0 } }), Object.defineProperty(t, "prototype", { writable: !1 }), r && _setPrototypeOf(t, r); }
 function _setPrototypeOf(t, e) { return _setPrototypeOf = Object.setPrototypeOf ? Object.setPrototypeOf.bind() : function (t, e) { return t.__proto__ = e, t; }, _setPrototypeOf(t, e); }
@@ -96,13 +98,11 @@ function _superPropGet(r, e, p, f) { var n = _get(_getPrototypeOf(1 & f ? r.prot
 function _get() { return _get = "undefined" != typeof Reflect && Reflect.get ? Reflect.get.bind() : function (t, r, n) { var l = _superPropBase(t, r); if (l) { var f = Object.getOwnPropertyDescriptor(l, r); return f.get ? f.get.call(arguments.length < 3 ? t : n) : f.value; } }, _get.apply(null, arguments); }
 function _superPropBase(o, t) { for (; !{}.hasOwnProperty.call(o, t) && null !== (o = _getPrototypeOf(o));); return o; }
 function _getPrototypeOf(t) { return _getPrototypeOf = Object.setPrototypeOf ? Object.getPrototypeOf.bind() : function (t) { return t.__proto__ || Object.getPrototypeOf(t); }, _getPrototypeOf(t); }
-function _createForOfIteratorHelperLoose(r, t) { var o = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (o) return (o = o.call(r)).next.bind(o); if (Array.isArray(r) || (o = _unsupportedIterableToArray(r)) || t && r && "number" == typeof r.length) { o && (r = o); var n = 0; return function () { return n >= r.length ? { done: !0 } : { done: !1, value: r[n++] }; }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
-function _unsupportedIterableToArray(t, e) { if (t) { if ("string" == typeof t) return _arrayLikeToArray(t, e); var o = {}.toString.call(t).slice(8, -1); return "Object" === o && t.constructor && (o = t.constructor.name), "Map" === o || "Set" === o ? Array.from(t) : "Arguments" === o || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(o) ? _arrayLikeToArray(t, e) : void 0; } }
-function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
 function _defineProperties(r, t) { for (var o = 0; o < t.length; o++) { var i = t[o]; i.enumerable = i.enumerable || !1, i.configurable = !0, "value" in i && (i.writable = !0), Object.defineProperty(r, _toPropertyKey(i.key), i); } }
 function _createClass(e, r, t) { return r && _defineProperties(e.prototype, r), t && _defineProperties(e, t), Object.defineProperty(e, "prototype", { writable: !1 }), e; }
 function _toPropertyKey(r) { var o = _toPrimitive(r, "string"); return "symbol" == typeof o ? o : o + ""; }
 function _toPrimitive(t, e) { if ("object" != typeof t && "function" != typeof t || !t) return t; for (var i, o, r = _toPrimitive.call, n = "undefined" != typeof Symbol && null != (i = t[Symbol.toPrimitive]), f = n ? 1 : 2; f--;) if ((n || "function" == typeof (i = "string" === e == !f ? t.valueOf : t.toString)) && ("object" != typeof (o = n ? r.call(i, t, e || "default") : r.call(i, t)) && "function" != typeof o || !o)) return o; throw new TypeError(n ? "@@toPrimitive must return a primitive value." : "Cannot convert object to primitive value"); }
+var USE_GAUSS_SEIDEL = true;
 var lerp = function lerp(a, b, s) {
   return a + (b - a) * s;
 };
@@ -143,74 +143,93 @@ var Fluid = function () {
     return a[y * this.W + x];
   };
   _proto.sample = function sample(a, x, y) {
+    var W = this.W,
+      H = this.H;
     var x0 = Math.floor(x);
     var y0 = Math.floor(y);
     var s = x - x0;
     var t = y - y0;
-    var top = lerp(this.get(a, x0, y0), this.get(a, x0 + 1, y0), s);
-    var bottom = lerp(this.get(a, x0, y0 + 1), this.get(a, x0 + 1, y0 + 1), s);
-    return lerp(top, bottom, t);
+    var g00 = x0 >= 0 && x0 < W && y0 >= 0 && y0 < H ? a[y0 * W + x0] : 0;
+    var g10 = x0 + 1 >= 0 && x0 + 1 < W && y0 >= 0 && y0 < H ? a[y0 * W + (x0 + 1)] : 0;
+    var g01 = x0 >= 0 && x0 < W && y0 + 1 >= 0 && y0 + 1 < H ? a[(y0 + 1) * W + x0] : 0;
+    var g11 = x0 + 1 >= 0 && x0 + 1 < W && y0 + 1 >= 0 && y0 + 1 < H ? a[(y0 + 1) * W + (x0 + 1)] : 0;
+    var top = g00 + (g10 - g00) * s;
+    var bottom = g01 + (g11 - g01) * s;
+    return top + (bottom - top) * t;
   };
   _proto.forEach = function forEach(callback) {
     for (var y = 0, i = 0; y < this.H; y++) for (var x = 0; x < this.W; x++, i++) callback(x, y, i);
   };
   _proto.diffuseVelocity = function diffuseVelocity() {
-    var _this2 = this;
     var u = this.u,
       v = this.v,
       nextU = this.nextU,
-      nextV = this.nextV,
-      W = this.W,
+      nextV = this.nextV;
+    var W = this.W,
       H = this.H,
       viscosity = this.viscosity;
     if (viscosity > 0) {
-      this.forEach(function (x, y, i) {
-        if (x === 0 || x === W - 1 || y === 0 || y === H - 1) {
-          nextU[i] = u[i];
-          nextV[i] = v[i];
-          return;
+      for (var y = 0, i = 0; y < H; y++) {
+        for (var x = 0; x < W; x++, i++) {
+          if (x === 0 || x === W - 1 || y === 0 || y === H - 1) {
+            nextU[i] = u[i];
+            nextV[i] = v[i];
+          } else {
+            var ua = (u[i - 1] + u[i + 1] + u[i - W] + u[i + W]) * 0.25;
+            var va = (v[i - 1] + v[i + 1] + v[i - W] + v[i + W]) * 0.25;
+            nextU[i] = u[i] + (ua - u[i]) * viscosity;
+            nextV[i] = v[i] + (va - v[i]) * viscosity;
+          }
         }
-        var ua = (u[i - 1] + u[i + 1] + u[i - W] + u[i + W]) / 4;
-        var va = (v[i - 1] + v[i + 1] + v[i - W] + v[i + W]) / 4;
-        nextU[i] = u[i] + (ua - u[i]) * viscosity;
-        nextV[i] = v[i] + (va - v[i]) * viscosity;
-      });
+      }
       this.u = nextU;
       this.nextU = u;
       this.v = nextV;
       this.nextV = v;
     }
-    this.forEach(function (x, y, i) {
-      if (x === 0 || x === W - 1) _this2.u[i] = 0;
-      if (y === 0 || y === H - 1) _this2.v[i] = 0;
-    });
+    var uu = this.u,
+      vv = this.v;
+    for (var _y = 0, _i = 0; _y < H; _y++) {
+      for (var _x = 0; _x < W; _x++, _i++) {
+        if (_x === 0 || _x === W - 1) uu[_i] = 0;
+        if (_y === 0 || _y === H - 1) vv[_i] = 0;
+      }
+    }
   };
   _proto.calculateDivergence = function calculateDivergence() {
-    var _this3 = this;
     var u = this.u,
-      v = this.v;
-    this.forEach(function (x, y, i) {
-      var uleft = x === 0 ? u[i] : u[i - 1];
-      var uright = x === _this3.W - 1 ? u[i] : u[i + 1];
-      var vtop = y === 0 ? v[i] : v[i - _this3.W];
-      var vbottom = y === _this3.H - 1 ? v[i] : v[i + _this3.W];
-      _this3.divergence[i] = (uright - uleft) / 2 + (vbottom - vtop) / 2;
-    });
+      v = this.v,
+      div = this.divergence;
+    var W = this.W,
+      H = this.H;
+    for (var y = 0, i = 0; y < H; y++) {
+      for (var x = 0; x < W; x++, i++) {
+        var uleft = x === 0 ? u[i] : u[i - 1];
+        var uright = x === W - 1 ? u[i] : u[i + 1];
+        var vtop = y === 0 ? v[i] : v[i - W];
+        var vbottom = y === H - 1 ? v[i] : v[i + W];
+        div[i] = (uright - uleft) * 0.5 + (vbottom - vtop) * 0.5;
+      }
+    }
   };
   _proto.jacobiStep = function jacobiStep() {
-    var _this4 = this;
     var pressure = this.pressure;
-    this.forEach(function (x, y, i) {
-      var pLeft = x === 0 ? pressure[i] : pressure[i - 1];
-      var pRight = x === _this4.W - 1 ? pressure[i] : pressure[i + 1];
-      var pTop = y === 0 ? pressure[i] : pressure[i - _this4.W];
-      var pBottom = y === _this4.H - 1 ? pressure[i] : pressure[i + _this4.W];
-      _this4.nextPressure[i] = (pLeft + pRight + pBottom + pTop - _this4.divergence[i]) / 4;
-    });
-    ;
-    var _ref = [this.nextPressure, this.pressure];
-    this.pressure = _ref[0];
-    this.nextPressure = _ref[1];
+    var W = this.W,
+      H = this.H;
+    var div = this.divergence;
+    var next = this.nextPressure;
+    for (var y = 0, i = 0; y < H; y++) {
+      for (var x = 0; x < W; x++, i++) {
+        var pLeft = x === 0 ? pressure[i] : pressure[i - 1];
+        var pRight = x === W - 1 ? pressure[i] : pressure[i + 1];
+        var pTop = y === 0 ? pressure[i] : pressure[i - W];
+        var pBottom = y === H - 1 ? pressure[i] : pressure[i + W];
+        next[i] = (pLeft + pRight + pBottom + pTop - div[i]) * 0.25;
+      }
+    }
+    var tmp = this.pressure;
+    this.pressure = this.nextPressure;
+    this.nextPressure = tmp;
   };
   _proto.solvePressure = function solvePressure() {
     var iterations = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : 24;
@@ -218,82 +237,132 @@ var Fluid = function () {
       H = this.H;
     var p = this.pressure,
       q = this.nextPressure;
+    var div = this.divergence;
     for (var i = 0; i < p.length; i++) p[i] *= 0.8;
     for (var n = 0; n < iterations; n++) {
-      for (var y = 0, _i = 0; y < H; y++) {
+      for (var y = 0, _i2 = 0; y < H; y++) {
         var up = y > 0 ? -W : 0,
           down = y < H - 1 ? W : 0;
-        for (var x = 0; x < W; x++, _i++) q[_i] = (p[x > 0 ? _i - 1 : _i] + p[x < W - 1 ? _i + 1 : _i] + p[_i + up] + p[_i + down] - this.divergence[_i]) / 4;
+        for (var x = 0; x < W; x++, _i2++) {
+          q[_i2] = (p[x > 0 ? _i2 - 1 : _i2] + p[x < W - 1 ? _i2 + 1 : _i2] + p[_i2 + up] + p[_i2 + down] - div[_i2]) * 0.25;
+        }
       }
-      var _ref2 = [q, p];
-      p = _ref2[0];
-      q = _ref2[1];
+      var tmp = p;
+      p = q;
+      q = tmp;
     }
     this.pressure = p;
     this.nextPressure = q;
   };
+  _proto.solvePressureGaussSeidel = function solvePressureGaussSeidel() {
+    var iterations = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : 10;
+    var p = this.pressure;
+    var div = this.divergence;
+    var W = this.W,
+      H = this.H;
+    for (var i = 0; i < p.length; i++) p[i] *= 0.8;
+    for (var n = 0; n < iterations; n++) {
+      for (var y = 0, _i3 = 0; y < H; y++) {
+        for (var x = 0; x < W; x++, _i3++) {
+          var pLeft = x === 0 ? p[_i3] : p[_i3 - 1];
+          var pRight = x === W - 1 ? p[_i3] : p[_i3 + 1];
+          var pTop = y === 0 ? p[_i3] : p[_i3 - W];
+          var pBottom = y === H - 1 ? p[_i3] : p[_i3 + W];
+          p[_i3] = (pLeft + pRight + pTop + pBottom - div[_i3]) * 0.25;
+        }
+      }
+    }
+  };
   _proto.projectVelocity = function projectVelocity() {
-    var _this5 = this;
     var pressure = this.pressure,
       u = this.u,
       v = this.v,
       nextU = this.nextU,
       nextV = this.nextV;
-    this.forEach(function (x, y, i) {
-      var leftPos = i - 1,
-        rightPos = i + 1,
-        topPos = i - _this5.W,
-        bottomPos = i + _this5.W;
-      var pLeft = x === 0 ? pressure[i] : pressure[leftPos];
-      var pRight = x === _this5.W - 1 ? pressure[i] : pressure[rightPos];
-      var pTop = y === 0 ? pressure[i] : pressure[topPos];
-      var pBottom = y === _this5.H - 1 ? pressure[i] : pressure[bottomPos];
-      _this5.nextU[i] = u[i] - (pRight - pLeft) / 2;
-      _this5.nextV[i] = v[i] - (pBottom - pTop) / 2;
-    });
-    ;
-    var _ref3 = [nextU, u];
-    this.u = _ref3[0];
-    this.nextU = _ref3[1];
-    ;
-    var _ref4 = [nextV, v];
-    this.v = _ref4[0];
-    this.nextV = _ref4[1];
-    this.calculateDivergence();
+    var W = this.W,
+      H = this.H;
+    for (var y = 0, i = 0; y < H; y++) {
+      for (var x = 0; x < W; x++, i++) {
+        var pLeft = x === 0 ? pressure[i] : pressure[i - 1];
+        var pRight = x === W - 1 ? pressure[i] : pressure[i + 1];
+        var pTop = y === 0 ? pressure[i] : pressure[i - W];
+        var pBottom = y === H - 1 ? pressure[i] : pressure[i + W];
+        nextU[i] = u[i] - (pRight - pLeft) * 0.5;
+        nextV[i] = v[i] - (pBottom - pTop) * 0.5;
+      }
+    }
+    this.u = nextU;
+    this.nextU = u;
+    this.v = nextV;
+    this.nextV = v;
   };
   _proto.step = function step() {
-    var _this6 = this;
     var u = this.u,
       v = this.v,
       nextU = this.nextU,
       nextV = this.nextV;
-    this.forEach(function (x, y, i) {
-      var midX = x - u[i] * 0.5;
-      var midY = y - v[i] * 0.5;
-      var midU = _this6.sample(u, midX, midY);
-      var midV = _this6.sample(v, midX, midY);
-      var fromX = x - midU;
-      var fromY = y - midV;
-      nextU[i] = _this6.sample(u, fromX, fromY) * 0.999;
-      nextV[i] = _this6.sample(v, fromX, fromY) * 0.999;
-    });
-    ;
-    var _ref5 = [nextU, u];
-    this.u = _ref5[0];
-    this.nextU = _ref5[1];
-    var _ref6 = [nextV, v];
-    this.v = _ref6[0];
-    this.nextV = _ref6[1];
+    var W = this.W,
+      H = this.H;
+    for (var y = 0, i = 0; y < H; y++) {
+      for (var x = 0; x < W; x++, i++) {
+        var mx = x - u[i] * 0.5;
+        var my = y - v[i] * 0.5;
+        var ux0 = Math.floor(mx),
+          uy0 = Math.floor(my);
+        var us = mx - ux0,
+          ut = my - uy0;
+        var u00 = ux0 >= 0 && ux0 < W && uy0 >= 0 && uy0 < H ? u[uy0 * W + ux0] : 0;
+        var u10 = ux0 + 1 >= 0 && ux0 + 1 < W && uy0 >= 0 && uy0 < H ? u[uy0 * W + (ux0 + 1)] : 0;
+        var u01 = ux0 >= 0 && ux0 < W && uy0 + 1 >= 0 && uy0 + 1 < H ? u[(uy0 + 1) * W + ux0] : 0;
+        var u11 = ux0 + 1 >= 0 && ux0 + 1 < W && uy0 + 1 >= 0 && uy0 + 1 < H ? u[(uy0 + 1) * W + (ux0 + 1)] : 0;
+        var topU = u00 + (u10 - u00) * us;
+        var botU = u01 + (u11 - u01) * us;
+        var midU = topU + (botU - topU) * ut;
+        var v00 = ux0 >= 0 && ux0 < W && uy0 >= 0 && uy0 < H ? v[uy0 * W + ux0] : 0;
+        var v10 = ux0 + 1 >= 0 && ux0 + 1 < W && uy0 >= 0 && uy0 < H ? v[uy0 * W + (ux0 + 1)] : 0;
+        var v01 = ux0 >= 0 && ux0 < W && uy0 + 1 >= 0 && uy0 + 1 < H ? v[(uy0 + 1) * W + ux0] : 0;
+        var v11 = ux0 + 1 >= 0 && ux0 + 1 < W && uy0 + 1 >= 0 && uy0 + 1 < H ? v[(uy0 + 1) * W + (ux0 + 1)] : 0;
+        var topV = v00 + (v10 - v00) * us;
+        var botV = v01 + (v11 - v01) * us;
+        var midV = topV + (botV - topV) * ut;
+        var fromX = x - midU;
+        var fromY = y - midV;
+        var fx0 = Math.floor(fromX),
+          fy0 = Math.floor(fromY);
+        var fs = fromX - fx0,
+          ft = fromY - fy0;
+        var fu00 = fx0 >= 0 && fx0 < W && fy0 >= 0 && fy0 < H ? u[fy0 * W + fx0] : 0;
+        var fu10 = fx0 + 1 >= 0 && fx0 + 1 < W && fy0 >= 0 && fy0 < H ? u[fy0 * W + (fx0 + 1)] : 0;
+        var fu01 = fx0 >= 0 && fx0 < W && fy0 + 1 >= 0 && fy0 + 1 < H ? u[(fy0 + 1) * W + fx0] : 0;
+        var fu11 = fx0 + 1 >= 0 && fx0 + 1 < W && fy0 + 1 >= 0 && fy0 + 1 < H ? u[(fy0 + 1) * W + (fx0 + 1)] : 0;
+        var topFU = fu00 + (fu10 - fu00) * fs;
+        var botFU = fu01 + (fu11 - fu01) * fs;
+        nextU[i] = (topFU + (botFU - topFU) * ft) * 0.999;
+        var fv00 = fx0 >= 0 && fx0 < W && fy0 >= 0 && fy0 < H ? v[fy0 * W + fx0] : 0;
+        var fv10 = fx0 + 1 >= 0 && fx0 + 1 < W && fy0 >= 0 && fy0 < H ? v[fy0 * W + (fx0 + 1)] : 0;
+        var fv01 = fx0 >= 0 && fx0 < W && fy0 + 1 >= 0 && fy0 + 1 < H ? v[(fy0 + 1) * W + fx0] : 0;
+        var fv11 = fx0 + 1 >= 0 && fx0 + 1 < W && fy0 + 1 >= 0 && fy0 + 1 < H ? v[(fy0 + 1) * W + (fx0 + 1)] : 0;
+        var topFV = fv00 + (fv10 - fv00) * fs;
+        var botFV = fv01 + (fv11 - fv01) * fs;
+        nextV[i] = (topFV + (botFV - topFV) * ft) * 0.999;
+      }
+    }
+    this.u = nextU;
+    this.nextU = u;
+    this.v = nextV;
+    this.nextV = v;
     this.diffuseVelocity();
     this.calculateDivergence();
-    this.solvePressure(20);
+    if (USE_GAUSS_SEIDEL) this.solvePressureGaussSeidel(10);else this.solvePressure(20);
     this.projectVelocity();
   };
   _proto.maxDivergence = function maxDivergence() {
+    this.calculateDivergence();
     var max = 0;
-    for (var _iterator = _createForOfIteratorHelperLoose(this.divergence, true), _step; !(_step = _iterator()).done;) {
-      var d = _step.value;
-      max = Math.max(max, Math.abs(d));
+    var d = this.divergence;
+    for (var i = 0; i < d.length; i++) {
+      var a = d[i] < 0 ? -d[i] : d[i];
+      if (a > max) max = a;
     }
     return max;
   };
@@ -301,32 +370,32 @@ var Fluid = function () {
 }();
 var DyedFluid = function (_Fluid2) {
   function DyedFluid(width, height) {
-    var _this7;
+    var _this2;
     var channels = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : 3;
     var scale = arguments.length > 3 && arguments[3] !== undefined ? arguments[3] : 2;
     var fade = arguments.length > 4 && arguments[4] !== undefined ? arguments[4] : 0.99;
-    _this7 = _Fluid2.call(this, width, height) || this;
-    _this7.scale = scale;
-    _this7.fade = fade;
+    _this2 = _Fluid2.call(this, width, height) || this;
+    _this2.scale = scale;
+    _this2.fade = fade;
     var make = function make() {
       return new Float32Array(width * scale * height * scale);
     };
-    _this7.dye = Array.from({
+    _this2.dye = Array.from({
       length: channels
     }, make);
-    _this7.spare = Array.from({
+    _this2.spare = Array.from({
       length: channels
     }, make);
-    _this7.curl = _this7.makeArray();
-    return _this7;
+    _this2.curl = _this2.makeArray();
+    return _this2;
   }
   _inherits(DyedFluid, _Fluid2);
   var _proto2 = DyedFluid.prototype;
   _proto2.resize = function resize(w, h) {
-    var _this8 = this;
+    var _this3 = this;
     _superPropGet(DyedFluid, "resize", this, 3)([w, h]);
     var make = function make() {
-      return new Float32Array(w * _this8.scale * h * _this8.scale);
+      return new Float32Array(w * _this3.scale * h * _this3.scale);
     };
     this.dye = this.dye.map(make);
     this.spare = this.spare.map(make);
@@ -343,34 +412,84 @@ var DyedFluid = function (_Fluid2) {
       H = this.H;
     for (var y = 1; y < H - 1; y++) for (var x = 1; x < W - 1; x++) {
       var i = y * W + x;
-      c[i] = (v[i + 1] - v[i - 1] - u[i + W] + u[i - W]) / 2;
+      c[i] = (v[i + 1] - v[i - 1] - u[i + W] + u[i - W]) * 0.5;
     }
-    for (var _y = 2; _y < H - 2; _y++) for (var _x = 2; _x < W - 2; _x++) {
-      var _i2 = _y * W + _x;
-      var gx = (Math.abs(c[_i2 + 1]) - Math.abs(c[_i2 - 1])) / 2;
-      var gy = (Math.abs(c[_i2 + W]) - Math.abs(c[_i2 - W])) / 2;
-      var k = SWIRL * c[_i2] / (Math.hypot(gx, gy) + 1e-5);
-      u[_i2] += gy * k;
-      v[_i2] -= gx * k;
+    for (var _y2 = 2; _y2 < H - 2; _y2++) for (var _x2 = 2; _x2 < W - 2; _x2++) {
+      var _i4 = _y2 * W + _x2;
+      var gx = (Math.abs(c[_i4 + 1]) - Math.abs(c[_i4 - 1])) * 0.5;
+      var gy = (Math.abs(c[_i4 + W]) - Math.abs(c[_i4 - W])) * 0.5;
+      var k = 0.15 * c[_i4] / (Math.hypot(gx, gy) + 1e-5);
+      u[_i4] += gy * k;
+      v[_i4] -= gx * k;
     }
   };
   _proto2.splat = function splat(x, y, dx, dy, color) {
-    var _this9 = this;
     var radius = arguments.length > 5 && arguments[5] !== undefined ? arguments[5] : 6;
     var W = this.W,
       H = this.H,
       scale = this.scale;
-    this.brush(x, y, radius, W, H, function (i, k) {
-      _this9.u[i] += dx * k;
-      _this9.v[i] += dy * k;
-    });
-    this.brush(x * scale, y * scale, radius * scale, W * scale, H * scale, function (i, k) {
-      for (var n = 0; n < _this9.dye.length; n++) _this9.dye[n][i] = Math.min(2, _this9.dye[n][i] + color[n] * k);
-    });
-  };
-  _proto2.brush = function brush(x, y, radius, w, h, paint) {
     var r = radius * 2;
-    for (var cy = Math.max(0, Math.floor(y - r)); cy <= Math.min(h - 1, y + r); cy++) for (var cx = Math.max(0, Math.floor(x - r)); cx <= Math.min(w - 1, x + r); cx++) paint(cy * w + cx, Math.exp(-(Math.pow(cx - x, 2) + Math.pow(cy - y, 2)) / (radius * radius)));
+    {
+      var w = W,
+        h = H;
+      var cx0 = Math.max(0, Math.floor(x - r));
+      var cx1 = Math.min(w - 1, Math.floor(x + r));
+      var cy0 = Math.max(0, Math.floor(y - r));
+      var cy1 = Math.min(h - 1, Math.floor(y + r));
+      var wX = new Float32Array(cx1 - cx0 + 1);
+      var wY = new Float32Array(cy1 - cy0 + 1);
+      for (var i = 0; i < wX.length; i++) {
+        var d = cx0 + i - x;
+        wX[i] = Math.exp(-(d * d) / (radius * radius));
+      }
+      for (var _i5 = 0; _i5 < wY.length; _i5++) {
+        var _d = cy0 + _i5 - y;
+        wY[_i5] = Math.exp(-(_d * _d) / (radius * radius));
+      }
+      for (var j = 0; j < wY.length; j++) {
+        var wy = wY[j];
+        var cy = cy0 + j;
+        for (var _i6 = 0; _i6 < wX.length; _i6++) {
+          var k = wX[_i6] * wy;
+          var cx = cx0 + _i6;
+          var idx = cy * w + cx;
+          this.u[idx] += dx * k;
+          this.v[idx] += dy * k;
+        }
+      }
+    }
+    {
+      var _w = W * scale,
+        _h = H * scale;
+      var _cx = x * scale,
+        _cy = y * scale;
+      var rr = radius * scale;
+      var r2 = rr * 2;
+      var _cx2 = Math.max(0, Math.floor(_cx - r2));
+      var _cx3 = Math.min(_w - 1, Math.floor(_cx + r2));
+      var _cy2 = Math.max(0, Math.floor(_cy - r2));
+      var _cy3 = Math.min(_h - 1, Math.floor(_cy + r2));
+      var _wX = new Float32Array(_cx3 - _cx2 + 1);
+      var _wY = new Float32Array(_cy3 - _cy2 + 1);
+      for (var _i7 = 0; _i7 < _wX.length; _i7++) {
+        var _d2 = _cx2 + _i7 - _cx;
+        _wX[_i7] = Math.exp(-(_d2 * _d2) / (rr * rr));
+      }
+      for (var _i8 = 0; _i8 < _wY.length; _i8++) {
+        var _d3 = _cy2 + _i8 - _cy;
+        _wY[_i8] = Math.exp(-(_d3 * _d3) / (rr * rr));
+      }
+      for (var _j = 0; _j < _wY.length; _j++) {
+        var _wy = _wY[_j];
+        var yy = _cy2 + _j;
+        for (var _i9 = 0; _i9 < _wX.length; _i9++) {
+          var _k = _wX[_i9] * _wy;
+          var xx = _cx2 + _i9;
+          var _idx = yy * _w + xx;
+          for (var n = 0; n < this.dye.length; n++) this.dye[n][_idx] = Math.min(2, this.dye[n][_idx] + color[n] * _k);
+        }
+      }
+    }
   };
   _proto2.moveDye = function moveDye() {
     var u = this.u,
@@ -381,17 +500,44 @@ var DyedFluid = function (_Fluid2) {
       spare = this.spare,
       scale = this.scale,
       fade = this.fade;
+    var nChannels = dye.length;
+    if (scale === 1) {
+      for (var y = 0, i = 0; y < H; y++) {
+        for (var x = 0; x < W; x++, i++) {
+          var fx = x - u[i];
+          var fy = y - v[i];
+          fx = fx < 0 ? 0 : fx > W - 1.001 ? W - 1.001 : fx;
+          fy = fy < 0 ? 0 : fy > H - 1.001 ? H - 1.001 : fy;
+          var x0 = fx | 0,
+            y0 = fy | 0;
+          var s = fx - x0,
+            t = fy - y0;
+          var p = y0 * W + x0;
+          var a = (1 - s) * (1 - t) * fade;
+          var b = s * (1 - t) * fade;
+          var c = (1 - s) * t * fade;
+          var d = s * t * fade;
+          for (var n = 0; n < nChannels; n++) {
+            var from = dye[n];
+            spare[n][i] = from[p] * a + from[p + 1] * b + from[p + W] * c + from[p + W + 1] * d;
+          }
+        }
+      }
+      this.dye = spare;
+      this.spare = dye;
+      return;
+    }
     var w = W * scale,
       h = H * scale;
     var maxX = w - 1.001,
       maxY = h - 1.001;
-    for (var y = 0, i = 0; y < h; y++) {
-      var vy = Math.max(0, Math.min(H - 1.001, (y + 0.5) / scale - 0.5));
+    for (var _y3 = 0, _i0 = 0; _y3 < h; _y3++) {
+      var vy = Math.max(0, Math.min(H - 1.001, (_y3 + 0.5) / scale - 0.5));
       var j = vy | 0,
         tv = vy - j,
         row = j * W;
-      for (var x = 0; x < w; x++, i++) {
-        var vx = Math.max(0, Math.min(W - 1.001, (x + 0.5) / scale - 0.5));
+      for (var _x3 = 0; _x3 < w; _x3++, _i0++) {
+        var vx = Math.max(0, Math.min(W - 1.001, (_x3 + 0.5) / scale - 0.5));
         var k = vx | 0,
           sv = vx - k,
           q = row + k;
@@ -399,22 +545,22 @@ var DyedFluid = function (_Fluid2) {
           wb = sv * (1 - tv);
         var wc = (1 - sv) * tv,
           wd = sv * tv;
-        var fx = x - (u[q] * wa + u[q + 1] * wb + u[q + W] * wc + u[q + W + 1] * wd) * scale;
-        var fy = y - (v[q] * wa + v[q + 1] * wb + v[q + W] * wc + v[q + W + 1] * wd) * scale;
-        fx = fx < 0 ? 0 : fx > maxX ? maxX : fx;
-        fy = fy < 0 ? 0 : fy > maxY ? maxY : fy;
-        var x0 = fx | 0,
-          y0 = fy | 0,
-          s = fx - x0,
-          t = fy - y0;
-        var p = y0 * w + x0;
-        var a = (1 - s) * (1 - t) * fade,
-          b = s * (1 - t) * fade;
-        var c = (1 - s) * t * fade,
-          d = s * t * fade;
-        for (var n = 0; n < dye.length; n++) {
-          var from = dye[n];
-          spare[n][i] = from[p] * a + from[p + 1] * b + from[p + w] * c + from[p + w + 1] * d;
+        var _fx = _x3 - (u[q] * wa + u[q + 1] * wb + u[q + W] * wc + u[q + W + 1] * wd) * scale;
+        var _fy = _y3 - (v[q] * wa + v[q + 1] * wb + v[q + W] * wc + v[q + W + 1] * wd) * scale;
+        _fx = _fx < 0 ? 0 : _fx > maxX ? maxX : _fx;
+        _fy = _fy < 0 ? 0 : _fy > maxY ? maxY : _fy;
+        var _x4 = _fx | 0,
+          _y4 = _fy | 0,
+          _s = _fx - _x4,
+          _t = _fy - _y4;
+        var _p = _y4 * w + _x4;
+        var _a = (1 - _s) * (1 - _t) * fade,
+          _b = _s * (1 - _t) * fade;
+        var _c = (1 - _s) * _t * fade,
+          _d4 = _s * _t * fade;
+        for (var _n = 0; _n < nChannels; _n++) {
+          var _from = dye[_n];
+          spare[_n][_i0] = _from[_p] * _a + _from[_p + 1] * _b + _from[_p + w] * _c + _from[_p + w + 1] * _d4;
         }
       }
     }
@@ -497,7 +643,8 @@ var GRID = 96,
   PASSES = 24,
   SWIRL = 0.15,
   FADE = 0.99;
-var DYE = 2;
+var IE = typeof document !== "undefined" && !!document.documentMode;
+var DYE = IE ? 1 : 2;
 var GLOW = 0.15;
 var ColorFluid = function (_DyedFluid) {
   function ColorFluid() {
@@ -508,11 +655,11 @@ var ColorFluid = function (_DyedFluid) {
 }(DyedFluid);
 var FluidRenderer = function (_Graphics2D) {
   function FluidRenderer() {
-    var _this0;
-    _this0 = _Graphics2D.call(this) || this;
-    _this0.small = document.createElement("canvas");
-    _this0.smallCtx = _this0.small.getContext("2d");
-    var style = _this0.canvas.style;
+    var _this4;
+    _this4 = _Graphics2D.call(this) || this;
+    _this4.small = document.createElement("canvas");
+    _this4.smallCtx = _this4.small.getContext("2d");
+    var style = _this4.canvas.style;
     style.position = "fixed";
     style.left = "0";
     style.top = "0";
@@ -521,9 +668,16 @@ var FluidRenderer = function (_Graphics2D) {
     style.msTouchAction = "none";
     style.touchAction = "none";
     style.background = "#000";
-    _this0.fluid = new ColorFluid(1, 1);
-    _this0.resize();
-    return _this0;
+    _this4.fluid = new ColorFluid(1, 1, 3, DYE);
+    _this4.lumBuffer = new Float32Array(1);
+    var LUT_SIZE = 1024,
+      LUT_MAX = 8;
+    _this4.expLUT = new Float32Array(LUT_SIZE + 1);
+    for (var i = 0; i <= LUT_SIZE; i++) _this4.expLUT[i] = Math.exp(-(i * LUT_MAX / LUT_SIZE));
+    _this4.expLUTScale = LUT_SIZE / LUT_MAX;
+    _this4.expLUTMax = LUT_MAX;
+    _this4.resize();
+    return _this4;
   }
   _inherits(FluidRenderer, _Graphics2D);
   var _proto3 = FluidRenderer.prototype;
@@ -536,10 +690,11 @@ var FluidRenderer = function (_Graphics2D) {
     var w = Math.round(GRID * Math.min(sw / short, 2.5));
     var h = Math.round(GRID * Math.min(sh / short, 2.5));
     if (this.fluid && this.fluid.W === w && this.fluid.H === h) return 1;
-    this.fluid = new ColorFluid(w, h);
+    this.fluid = new ColorFluid(w, h, 3, DYE);
     this.small.width = w * DYE;
     this.small.height = h * DYE;
     this.imageData = this.smallCtx.createImageData(w * DYE, h * DYE);
+    this.lumBuffer = new Float32Array(w * DYE * h * DYE);
     return 1;
   };
   _proto3.draw = function draw() {
@@ -551,15 +706,22 @@ var FluidRenderer = function (_Graphics2D) {
       g = _dye[1],
       b = _dye[2];
     var px = this.imageData.data;
-    var lum = function lum(i) {
-      return r[i] + g[i] + b[i];
-    };
+    var lumArr = this.lumBuffer;
+    for (var i = 0; i < W * H; i++) lumArr[i] = r[i] + g[i] + b[i];
+    var lut = this.expLUT,
+      lutScale = this.expLUTScale,
+      lutMax = this.expLUTMax;
     for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
-      var i = y * W + x;
-      var slope = (x > 0 ? lum(i - 1) : 0) - (x < W - 1 ? lum(i + 1) : 0) + (y > 0 ? lum(i - W) : 0) - (y < H - 1 ? lum(i + W) : 0);
+      var _i1 = y * W + x;
+      var slope = (x > 0 ? lumArr[_i1 - 1] : 0) - (x < W - 1 ? lumArr[_i1 + 1] : 0) + (y > 0 ? lumArr[_i1 - W] : 0) - (y < H - 1 ? lumArr[_i1 + W] : 0);
       var light = Math.max(0.6, Math.min(1.4, 1 + slope * 0.25));
-      for (var c = 0; c < 3; c++) px[i * 4 + c] = 255 * (1 - Math.exp(-dye[c][i] * light * 1.6));
-      px[i * 4 + 3] = 255;
+      for (var c = 0; c < 3; c++) {
+        var xin = dye[c][_i1] * light * 1.6;
+        var e = void 0;
+        if (xin <= 0) e = 1;else if (xin >= lutMax) e = lut[lut.length - 1];else e = lut[xin * lutScale | 0];
+        px[_i1 * 4 + c] = 255 * (1 - e);
+      }
+      px[_i1 * 4 + 3] = 255;
     }
     this.smallCtx.putImageData(this.imageData, 0, 0);
     var ctx = this.ctx,
@@ -814,7 +976,7 @@ requestAnimationFrame(render);
     var h = Math.round(grid * Math.min(sh / short, 2.5));
     canvas.width = sw;
     canvas.height = sh;
-    renderer.fluid = new ColorFluid(w, h);
+    renderer.fluid = new ColorFluid(w, h, 3, dye);
     renderer.small.width = w * dye;
     renderer.small.height = h * dye;
     renderer.imageData = renderer.smallCtx.createImageData(w * dye, h * dye);
