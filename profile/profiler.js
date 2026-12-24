@@ -89,18 +89,15 @@
 	function instrument() {
 		calibrate();
 
-		wrap(typeof Fluid !== "undefined" ? Fluid.prototype : null, "makeArray", "Fluid.makeArray");
+		// Only coarse-grained methods are wrapped; per-cell functions (get/sample/forEach)
+		// are excluded because timer overhead would dwarf their actual work.
 		wrap(typeof Fluid !== "undefined" ? Fluid.prototype : null, "resize", "Fluid.resize");
-		wrap(typeof Fluid !== "undefined" ? Fluid.prototype : null, "get", "Fluid.get");
-		wrap(typeof Fluid !== "undefined" ? Fluid.prototype : null, "sample", "Fluid.sample");
-		wrap(typeof Fluid !== "undefined" ? Fluid.prototype : null, "forEach", "Fluid.forEach");
 		wrap(typeof Fluid !== "undefined" ? Fluid.prototype : null, "diffuseVelocity", "Fluid.diffuseVelocity");
 		wrap(typeof Fluid !== "undefined" ? Fluid.prototype : null, "calculateDivergence", "Fluid.calculateDivergence");
 		wrap(typeof Fluid !== "undefined" ? Fluid.prototype : null, "jacobiStep", "Fluid.jacobiStep");
 		wrap(typeof Fluid !== "undefined" ? Fluid.prototype : null, "solvePressure", "Fluid.solvePressure");
 		wrap(typeof Fluid !== "undefined" ? Fluid.prototype : null, "projectVelocity", "Fluid.projectVelocity");
 		wrap(typeof Fluid !== "undefined" ? Fluid.prototype : null, "step", "Fluid.step");
-		wrap(typeof Fluid !== "undefined" ? Fluid.prototype : null, "maxDivergence", "Fluid.maxDivergence");
 
 		wrap(typeof DyedFluid !== "undefined" ? DyedFluid.prototype : null, "resize", "DyedFluid.resize");
 		wrap(typeof DyedFluid !== "undefined" ? DyedFluid.prototype : null, "step", "DyedFluid.step");

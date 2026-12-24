@@ -49,7 +49,26 @@ Write-Host "=== FluidJS IE profiler ===" -ForegroundColor Cyan
 if ($LASTEXITCODE -ne 0) { throw "Profiling build failed (node exit $LASTEXITCODE)" }
 if (-not (Test-Path $htmlPath)) { throw "Profiling HTML not generated: $htmlPath" }
 
-$uri = ([System.Uri]$htmlPath).AbsoluteUri
+$serveScript = Join-Path $PSScriptRoot 'serve.js'
+$tcp = New-Object System.Net.Sockets.TcpListener([System.Net.IPAddress]::Loopback, 0)
+$tcp.Start()
+$port = $tcp.LocalEndpoint.Port
+$tcp.Stop()
+$serverProc = Start-Process -FilePath 'node' -ArgumentList @("`"$serveScript`"", "$port") -PassThru -WindowStyle Hidden
+$uri = "http://127.0.0.1:$port/index.profile.html"
+
+$ready = $false
+for ($i = 0; $i -lt 50; $i++) {
+  try {
+    $client = New-Object System.Net.Sockets.TcpClient
+    $client.Connect('127.0.0.1', $port)
+    $client.Close()
+    $ready = $true
+    break
+  } catch { Start-Sleep -Milliseconds 100 }
+}
+if (-not $ready) { throw "Local profiling server failed to start on port $port" }
+
 $ie = $null
 try {
   $ie = New-Object -ComObject InternetExplorer.Application
@@ -146,5 +165,8 @@ finally {
   if ($null -ne $ie) {
     try { $ie.Quit() } catch {}
     try { [System.Runtime.InteropServices.Marshal]::ReleaseComObject($ie) | Out-Null } catch {}
+  }
+  if ($null -ne $serverProc) {
+    try { Stop-Process -Id $serverProc.Id -Force -ErrorAction SilentlyContinue } catch {}
   }
 }
