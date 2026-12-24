@@ -87,6 +87,8 @@
 	}
 
 	function instrument() {
+		if (window.__fluidInstrumented) return;
+		window.__fluidInstrumented = true;
 		calibrate();
 
 		// Only coarse-grained methods are wrapped; per-cell functions (get/sample/forEach)

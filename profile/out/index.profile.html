@@ -757,6 +757,8 @@ requestAnimationFrame(render);
     calibrationMsPerCall = cost;
   }
   function instrument() {
+    if (window.__fluidInstrumented) return;
+    window.__fluidInstrumented = true;
     calibrate();
     wrap(typeof Fluid !== "undefined" ? Fluid.prototype : null, "resize", "Fluid.resize");
     wrap(typeof Fluid !== "undefined" ? Fluid.prototype : null, "diffuseVelocity", "Fluid.diffuseVelocity");
