@@ -2,7 +2,7 @@
 const GRID = 96, PASSES = 24, SWIRL = 0.15, FADE = 0.99;
 const IE = (typeof document !== "undefined" && !!document.documentMode);
 const DYE = IE ? 1 : 2;   // colour cells per velocity cell: 1 = fastest, 3 = sharpest
-const GLOW = 0.15;
+
 
 class ColorFluid extends DyedFluid {
 }
@@ -10,8 +10,6 @@ class ColorFluid extends DyedFluid {
 class FluidRenderer extends Graphics2D {
 	constructor() {
 		super();
-		this.small = document.createElement("canvas");
-		this.smallCtx = this.small.getContext("2d");
 		var style = this.canvas.style;
 		style.position = "fixed";
 		style.left = "0";
@@ -40,17 +38,19 @@ class FluidRenderer extends Graphics2D {
 	 */
 	resize(width, height) {
 		const sw = Math.max(1, window.innerWidth), sh = Math.max(1, window.innerHeight);
-		this.canvas.width = sw;
-		this.canvas.height = sh;
 		const short = Math.min(sw, sh);
 		const w = Math.round(GRID * Math.min(sw / short, 2.5));
 		const h = Math.round(GRID * Math.min(sh / short, 2.5));
 		if (this.fluid && this.fluid.W === w && this.fluid.H === h) return 1;
 		this.fluid = new ColorFluid(w, h, 3, DYE);
-		this.small.width = w * DYE;
-		this.small.height = h * DYE;
-		this.imageData = this.smallCtx.createImageData(w * DYE, h * DYE);
-		this.lumBuffer = new Float32Array(w * DYE * h * DYE);
+		const dw = w * DYE, dh = h * DYE;
+		// bitmap at native simulation resolution; CSS scales to the window
+		this.canvas.width = dw;
+		this.canvas.height = dh;
+		this.canvas.style.width = "100%";
+		this.canvas.style.height = "100%";
+		this.imageData = this.ctx.createImageData(dw, dh);
+		this.lumBuffer = new Float32Array(dw * dh);
 		return 1;
 	}
 
@@ -78,16 +78,7 @@ class FluidRenderer extends Graphics2D {
 			}
 			px[i * 4 + 3] = 255;
 		}
-		this.smallCtx.putImageData(this.imageData, 0, 0);
-
-		const { ctx, canvas } = this;
-		ctx.globalCompositeOperation = "source-over";
-		ctx.filter = "none";
-		ctx.drawImage(this.small, 0, 0, canvas.width, canvas.height);
-		ctx.globalCompositeOperation = "lighter";   // glow
-		ctx.globalAlpha = GLOW;
-		ctx.drawImage(this.small, 0, 0, canvas.width, canvas.height);
-		ctx.globalAlpha = 1;
+		this.ctx.putImageData(this.imageData, 0, 0);
 	}
 }
 
