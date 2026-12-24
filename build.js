@@ -196,15 +196,11 @@ async function main() {
     if (ie) {
       // HTA build: same inlined bundle, with HTA metadata for IE11 document mode.
       let htaHtml = outHtml;
-      if (/http-equiv\s*=\s*(["'])X-UA-Compatible\1/i.test(htaHtml)) {
-        htaHtml = htaHtml.replace(/<meta[^>]*http-equiv\s*=\s*(["'])X-UA-Compatible\1[^>]*>/i,
-          '<meta http-equiv="x-ua-compatible" content="IE=11">');
-      } else if (/<head>/i.test(htaHtml)) {
-        htaHtml = htaHtml.replace(/<head>/i, '<head>\n\t<meta http-equiv="x-ua-compatible" content="IE=11">');
-      }
+      // Remove any existing X-UA-Compatible meta so we can place a fresh one first.
+      htaHtml = htaHtml.replace(/<meta[^>]*http-equiv\s*=\s*(["'])X-UA-Compatible\1[^>]*>\s*/i, '');
       if (/<head>/i.test(htaHtml)) {
         htaHtml = htaHtml.replace(/<head>/i,
-          '<head>\n\t<HTA:APPLICATION APPLICATIONNAME="Fluid" BORDER="thin" CAPTION="yes" SHOWINTASKBAR="yes" SINGLEINSTANCE="no" SYSMENU="yes" SCROLL="no" WINDOWSTATE="normal" />'
+          '<head>\n\t<meta http-equiv="x-ua-compatible" content="IE=11">\n\t<HTA:APPLICATION APPLICATIONNAME="Fluid" BORDER="thin" CAPTION="yes" SHOWINTASKBAR="yes" SINGLEINSTANCE="no" SYSMENU="yes" SCROLL="no" WINDOWSTATE="normal" />'
         );
       }
       // HTA mouse-event shim: only when navigator.pointerEnabled is explicitly false.
