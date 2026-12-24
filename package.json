@@ -19,6 +19,7 @@
     "build:docs": "node build.js docs",
     "build:unity": "node build.js build --unity --no-babel",
     "build:ie": "node build.js build/ie --unity --ie",
+    "build:all": "npm run build:docs && npm run build:unity && npm run build:ie",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "devDependencies": {
