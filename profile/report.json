@@ -1,0 +1,427 @@
+﻿{
+    "env":  {
+                "ua":  "Mozilla/5.0 (Windows NT 10.0; WOW64; Trident/7.0; Touch; .NET4.0C; .NET4.0E; Tablet PC 2.0; rv:11.0) like Gecko",
+                "pointerEnabled":  true,
+                "docMode":  11,
+                "canvas":  "1366x768",
+                "grid":  "171x96",
+                "dyeGrid":  "342x192",
+                "frames":  90,
+                "warmup":  10,
+                "splatsPerFrame":  3,
+                "wrapperOverheadMsPerCall":  0.0143
+            },
+    "framesSummary":  {
+                          "wallTotalMs":  2481.4,
+                          "avgMsPerFrame":  27.571,
+                          "p50MsPerFrame":  27.2,
+                          "p95MsPerFrame":  44.2,
+                          "maxMsPerFrame":  47.8,
+                          "estFps":  36.3,
+                          "renderLoopMs":  2013.3,
+                          "dyedStepMs":  2738.2,
+                          "fluidStepMs":  1796.5,
+                          "drawMs":  1280.3,
+                          "drawImageMs":  33.5,
+                          "putImageDataMs":  117.5,
+                          "javaScriptTotalMs":  10423.1
+                      },
+    "runs":  1,
+    "functions":  [
+                      {
+                          "Name":  "DyedFluid.step",
+                          "Calls":  180,
+                          "CallsPerFrame":  2,
+                          "TotalMs":  2738.2,
+                          "SelfMs":  3.626,
+                          "AvgMs":  15.2122,
+                          "MaxMs":  19.1,
+                          "PctOfFrame":  110.3
+                      },
+                      {
+                          "Name":  "render(frame)",
+                          "Calls":  90,
+                          "CallsPerFrame":  1,
+                          "TotalMs":  2013.3,
+                          "SelfMs":  1.513,
+                          "AvgMs":  22.37,
+                          "MaxMs":  42.4,
+                          "PctOfFrame":  81.1
+                      },
+                      {
+                          "Name":  "Fluid.step",
+                          "Calls":  180,
+                          "CallsPerFrame":  2,
+                          "TotalMs":  1796.5,
+                          "SelfMs":  471.726,
+                          "AvgMs":  9.9806,
+                          "MaxMs":  13.9,
+                          "PctOfFrame":  72.4
+                      },
+                      {
+                          "Name":  "FluidRenderer.draw",
+                          "Calls":  180,
+                          "CallsPerFrame":  2,
+                          "TotalMs":  1280.3,
+                          "SelfMs":  560.126,
+                          "AvgMs":  7.1128,
+                          "MaxMs":  9.2,
+                          "PctOfFrame":  51.6
+                      },
+                      {
+                          "Name":  "DyedFluid.moveDye",
+                          "Calls":  180,
+                          "CallsPerFrame":  2,
+                          "TotalMs":  927.7,
+                          "SelfMs":  461.826,
+                          "AvgMs":  5.1539,
+                          "MaxMs":  6.1,
+                          "PctOfFrame":  37.4
+                      },
+                      {
+                          "Name":  "Fluid.solvePressure",
+                          "Calls":  180,
+                          "CallsPerFrame":  2,
+                          "TotalMs":  580.3,
+                          "SelfMs":  287.826,
+                          "AvgMs":  3.2239,
+                          "MaxMs":  4.8,
+                          "PctOfFrame":  23.4
+                      },
+                      {
+                          "Name":  "DyedFluid.splat",
+                          "Calls":  540,
+                          "CallsPerFrame":  6,
+                          "TotalMs":  313,
+                          "SelfMs":  4.678,
+                          "AvgMs":  0.5796,
+                          "MaxMs":  1.5,
+                          "PctOfFrame":  12.6
+                      },
+                      {
+                          "Name":  "DyedFluid.brush",
+                          "Calls":  1080,
+                          "CallsPerFrame":  12,
+                          "TotalMs":  285.1,
+                          "SelfMs":  131.156,
+                          "AvgMs":  0.264,
+                          "MaxMs":  1.3,
+                          "PctOfFrame":  11.5
+                      },
+                      {
+                          "Name":  "Fluid.projectVelocity",
+                          "Calls":  180,
+                          "CallsPerFrame":  2,
+                          "TotalMs":  162.9,
+                          "SelfMs":  42.026,
+                          "AvgMs":  0.905,
+                          "MaxMs":  1.7,
+                          "PctOfFrame":  6.6
+                      },
+                      {
+                          "Name":  "Fluid.calculateDivergence",
+                          "Calls":  360,
+                          "CallsPerFrame":  4,
+                          "TotalMs":  145.6,
+                          "SelfMs":  68.852,
+                          "AvgMs":  0.4044,
+                          "MaxMs":  0.8,
+                          "PctOfFrame":  5.9
+                      },
+                      {
+                          "Name":  "ctx.putImageData",
+                          "Calls":  180,
+                          "CallsPerFrame":  2,
+                          "TotalMs":  117.5,
+                          "SelfMs":  57.326,
+                          "AvgMs":  0.6528,
+                          "MaxMs":  1.1,
+                          "PctOfFrame":  4.7
+                      },
+                      {
+                          "Name":  "ctx.drawImage",
+                          "Calls":  360,
+                          "CallsPerFrame":  4,
+                          "TotalMs":  33.5,
+                          "SelfMs":  13.052,
+                          "AvgMs":  0.0931,
+                          "MaxMs":  0.3,
+                          "PctOfFrame":  1.4
+                      },
+                      {
+                          "Name":  "Fluid.diffuseVelocity",
+                          "Calls":  180,
+                          "CallsPerFrame":  2,
+                          "TotalMs":  29.2,
+                          "SelfMs":  13.326,
+                          "AvgMs":  0.1622,
+                          "MaxMs":  0.3,
+                          "PctOfFrame":  1.2
+                      }
+                  ],
+    "rawRuns":  [
+                    {
+                        "env":  {
+                                    "ua":  "Mozilla/5.0 (Windows NT 10.0; WOW64; Trident/7.0; Touch; .NET4.0C; .NET4.0E; Tablet PC 2.0; rv:11.0) like Gecko",
+                                    "pointerEnabled":  true,
+                                    "docMode":  11,
+                                    "canvas":  "1366x768",
+                                    "grid":  "171x96",
+                                    "dyeGrid":  "342x192",
+                                    "frames":  90,
+                                    "warmup":  10,
+                                    "splatsPerFrame":  3,
+                                    "wrapperOverheadMsPerCall":  0.0143
+                                },
+                        "framesSummary":  {
+                                              "wallTotalMs":  2481.4,
+                                              "avgMsPerFrame":  27.571,
+                                              "p50MsPerFrame":  27.2,
+                                              "p95MsPerFrame":  44.2,
+                                              "maxMsPerFrame":  47.8,
+                                              "estFps":  36.3,
+                                              "renderLoopMs":  2013.3,
+                                              "dyedStepMs":  2738.2,
+                                              "fluidStepMs":  1796.5,
+                                              "drawMs":  1280.3,
+                                              "drawImageMs":  33.5,
+                                              "putImageDataMs":  117.5,
+                                              "javaScriptTotalMs":  10423.1
+                                          },
+                        "functionsByTotal":  [
+                                                 {
+                                                     "name":  "DyedFluid.step",
+                                                     "calls":  180,
+                                                     "callsPerFrame":  2,
+                                                     "totalMs":  2738.2,
+                                                     "selfMs":  3.626,
+                                                     "avgMs":  15.2122,
+                                                     "maxMs":  19.1,
+                                                     "pctOfFrame":  110.35
+                                                 },
+                                                 {
+                                                     "name":  "render(frame)",
+                                                     "calls":  90,
+                                                     "callsPerFrame":  1,
+                                                     "totalMs":  2013.3,
+                                                     "selfMs":  1.513,
+                                                     "avgMs":  22.37,
+                                                     "maxMs":  42.4,
+                                                     "pctOfFrame":  81.14
+                                                 },
+                                                 {
+                                                     "name":  "Fluid.step",
+                                                     "calls":  180,
+                                                     "callsPerFrame":  2,
+                                                     "totalMs":  1796.5,
+                                                     "selfMs":  471.726,
+                                                     "avgMs":  9.9806,
+                                                     "maxMs":  13.9,
+                                                     "pctOfFrame":  72.4
+                                                 },
+                                                 {
+                                                     "name":  "FluidRenderer.draw",
+                                                     "calls":  180,
+                                                     "callsPerFrame":  2,
+                                                     "totalMs":  1280.3,
+                                                     "selfMs":  560.126,
+                                                     "avgMs":  7.1128,
+                                                     "maxMs":  9.2,
+                                                     "pctOfFrame":  51.6
+                                                 },
+                                                 {
+                                                     "name":  "DyedFluid.moveDye",
+                                                     "calls":  180,
+                                                     "callsPerFrame":  2,
+                                                     "totalMs":  927.7,
+                                                     "selfMs":  461.826,
+                                                     "avgMs":  5.1539,
+                                                     "maxMs":  6.1,
+                                                     "pctOfFrame":  37.39
+                                                 },
+                                                 {
+                                                     "name":  "Fluid.solvePressure",
+                                                     "calls":  180,
+                                                     "callsPerFrame":  2,
+                                                     "totalMs":  580.3,
+                                                     "selfMs":  287.826,
+                                                     "avgMs":  3.2239,
+                                                     "maxMs":  4.8,
+                                                     "pctOfFrame":  23.39
+                                                 },
+                                                 {
+                                                     "name":  "DyedFluid.splat",
+                                                     "calls":  540,
+                                                     "callsPerFrame":  6,
+                                                     "totalMs":  313,
+                                                     "selfMs":  4.678,
+                                                     "avgMs":  0.5796,
+                                                     "maxMs":  1.5,
+                                                     "pctOfFrame":  12.61
+                                                 },
+                                                 {
+                                                     "name":  "DyedFluid.brush",
+                                                     "calls":  1080,
+                                                     "callsPerFrame":  12,
+                                                     "totalMs":  285.1,
+                                                     "selfMs":  131.156,
+                                                     "avgMs":  0.264,
+                                                     "maxMs":  1.3,
+                                                     "pctOfFrame":  11.49
+                                                 },
+                                                 {
+                                                     "name":  "Fluid.projectVelocity",
+                                                     "calls":  180,
+                                                     "callsPerFrame":  2,
+                                                     "totalMs":  162.9,
+                                                     "selfMs":  42.026,
+                                                     "avgMs":  0.905,
+                                                     "maxMs":  1.7,
+                                                     "pctOfFrame":  6.56
+                                                 },
+                                                 {
+                                                     "name":  "Fluid.calculateDivergence",
+                                                     "calls":  360,
+                                                     "callsPerFrame":  4,
+                                                     "totalMs":  145.6,
+                                                     "selfMs":  68.852,
+                                                     "avgMs":  0.4044,
+                                                     "maxMs":  0.8,
+                                                     "pctOfFrame":  5.87
+                                                 },
+                                                 {
+                                                     "name":  "ctx.putImageData",
+                                                     "calls":  180,
+                                                     "callsPerFrame":  2,
+                                                     "totalMs":  117.5,
+                                                     "selfMs":  57.326,
+                                                     "avgMs":  0.6528,
+                                                     "maxMs":  1.1,
+                                                     "pctOfFrame":  4.74
+                                                 },
+                                                 {
+                                                     "name":  "ctx.drawImage",
+                                                     "calls":  360,
+                                                     "callsPerFrame":  4,
+                                                     "totalMs":  33.5,
+                                                     "selfMs":  13.052,
+                                                     "avgMs":  0.0931,
+                                                     "maxMs":  0.3,
+                                                     "pctOfFrame":  1.35
+                                                 },
+                                                 {
+                                                     "name":  "Fluid.diffuseVelocity",
+                                                     "calls":  180,
+                                                     "callsPerFrame":  2,
+                                                     "totalMs":  29.2,
+                                                     "selfMs":  13.326,
+                                                     "avgMs":  0.1622,
+                                                     "maxMs":  0.3,
+                                                     "pctOfFrame":  1.18
+                                                 }
+                                             ],
+                        "topSelfTime":  [
+                                            {
+                                                "name":  "FluidRenderer.draw",
+                                                "calls":  180,
+                                                "callsPerFrame":  2,
+                                                "totalMs":  1280.3,
+                                                "selfMs":  560.126,
+                                                "avgMs":  7.1128,
+                                                "maxMs":  9.2,
+                                                "pctOfFrame":  51.6
+                                            },
+                                            {
+                                                "name":  "Fluid.step",
+                                                "calls":  180,
+                                                "callsPerFrame":  2,
+                                                "totalMs":  1796.5,
+                                                "selfMs":  471.726,
+                                                "avgMs":  9.9806,
+                                                "maxMs":  13.9,
+                                                "pctOfFrame":  72.4
+                                            },
+                                            {
+                                                "name":  "DyedFluid.moveDye",
+                                                "calls":  180,
+                                                "callsPerFrame":  2,
+                                                "totalMs":  927.7,
+                                                "selfMs":  461.826,
+                                                "avgMs":  5.1539,
+                                                "maxMs":  6.1,
+                                                "pctOfFrame":  37.39
+                                            },
+                                            {
+                                                "name":  "Fluid.solvePressure",
+                                                "calls":  180,
+                                                "callsPerFrame":  2,
+                                                "totalMs":  580.3,
+                                                "selfMs":  287.826,
+                                                "avgMs":  3.2239,
+                                                "maxMs":  4.8,
+                                                "pctOfFrame":  23.39
+                                            },
+                                            {
+                                                "name":  "DyedFluid.brush",
+                                                "calls":  1080,
+                                                "callsPerFrame":  12,
+                                                "totalMs":  285.1,
+                                                "selfMs":  131.156,
+                                                "avgMs":  0.264,
+                                                "maxMs":  1.3,
+                                                "pctOfFrame":  11.49
+                                            },
+                                            {
+                                                "name":  "Fluid.calculateDivergence",
+                                                "calls":  360,
+                                                "callsPerFrame":  4,
+                                                "totalMs":  145.6,
+                                                "selfMs":  68.852,
+                                                "avgMs":  0.4044,
+                                                "maxMs":  0.8,
+                                                "pctOfFrame":  5.87
+                                            },
+                                            {
+                                                "name":  "ctx.putImageData",
+                                                "calls":  180,
+                                                "callsPerFrame":  2,
+                                                "totalMs":  117.5,
+                                                "selfMs":  57.326,
+                                                "avgMs":  0.6528,
+                                                "maxMs":  1.1,
+                                                "pctOfFrame":  4.74
+                                            },
+                                            {
+                                                "name":  "Fluid.projectVelocity",
+                                                "calls":  180,
+                                                "callsPerFrame":  2,
+                                                "totalMs":  162.9,
+                                                "selfMs":  42.026,
+                                                "avgMs":  0.905,
+                                                "maxMs":  1.7,
+                                                "pctOfFrame":  6.56
+                                            },
+                                            {
+                                                "name":  "Fluid.diffuseVelocity",
+                                                "calls":  180,
+                                                "callsPerFrame":  2,
+                                                "totalMs":  29.2,
+                                                "selfMs":  13.326,
+                                                "avgMs":  0.1622,
+                                                "maxMs":  0.3,
+                                                "pctOfFrame":  1.18
+                                            },
+                                            {
+                                                "name":  "ctx.drawImage",
+                                                "calls":  360,
+                                                "callsPerFrame":  4,
+                                                "totalMs":  33.5,
+                                                "selfMs":  13.052,
+                                                "avgMs":  0.0931,
+                                                "maxMs":  0.3,
+                                                "pctOfFrame":  1.35
+                                            }
+                                        ]
+                    }
+                ]
+}
