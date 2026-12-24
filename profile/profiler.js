@@ -154,7 +154,7 @@
 
 		canvas.width = sw;
 		canvas.height = sh;
-		renderer.fluid = new ColorFluid(w, h);
+		renderer.fluid = new ColorFluid(w, h, 3, dye);
 		renderer.small.width = w * dye;
 		renderer.small.height = h * dye;
 		renderer.imageData = renderer.smallCtx.createImageData(w * dye, h * dye);

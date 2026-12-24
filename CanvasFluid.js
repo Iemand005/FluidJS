@@ -1,6 +1,7 @@
 
 const GRID = 96, PASSES = 24, SWIRL = 0.15, FADE = 0.99;
-const DYE = 2;   // colour cells per velocity cell: 1 = fastest, 3 = sharpest
+const IE = (typeof document !== "undefined" && !!document.documentMode);
+const DYE = IE ? 1 : 2;   // colour cells per velocity cell: 1 = fastest, 3 = sharpest
 const GLOW = 0.15;
 
 class ColorFluid extends DyedFluid {
@@ -21,7 +22,15 @@ class FluidRenderer extends Graphics2D {
 		style.touchAction = "none";
 		style.background = "#000";
 		/** @type {ColorFluid} */
-		this.fluid = new ColorFluid(1, 1);
+		this.fluid = new ColorFluid(1, 1, 3, DYE);
+		// reused luminance buffer
+		this.lumBuffer = new Float32Array(1);
+		// exp lookup table covering full input range
+		const LUT_SIZE = 1024, LUT_MAX = 8;
+		this.expLUT = new Float32Array(LUT_SIZE + 1);
+		for (let i = 0; i <= LUT_SIZE; i++) this.expLUT[i] = Math.exp(-(i * LUT_MAX / LUT_SIZE));
+		this.expLUTScale = LUT_SIZE / LUT_MAX;
+		this.expLUTMax = LUT_MAX;
 		this.resize();
 	}
 
@@ -37,10 +46,11 @@ class FluidRenderer extends Graphics2D {
 		const w = Math.round(GRID * Math.min(sw / short, 2.5));
 		const h = Math.round(GRID * Math.min(sh / short, 2.5));
 		if (this.fluid && this.fluid.W === w && this.fluid.H === h) return 1;
-		this.fluid = new ColorFluid(w, h);
+		this.fluid = new ColorFluid(w, h, 3, DYE);
 		this.small.width = w * DYE;
 		this.small.height = h * DYE;
 		this.imageData = this.smallCtx.createImageData(w * DYE, h * DYE);
+		this.lumBuffer = new Float32Array(w * DYE * h * DYE);
 		return 1;
 	}
 
@@ -49,15 +59,23 @@ class FluidRenderer extends Graphics2D {
 		const W = this.fluid.W * DYE, H = this.fluid.H * DYE;
 		const [r, g, b] = dye;
 		const px = this.imageData.data;
-		const lum = (i) => r[i] + g[i] + b[i];
+		const lumArr = this.lumBuffer;
+		for (let i = 0; i < W * H; i++) lumArr[i] = r[i] + g[i] + b[i];
+		const lut = this.expLUT, lutScale = this.expLUTScale, lutMax = this.expLUTMax;
 		for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
 			const i = y * W + x;
 			// fake lighting from the slope of the dye
-			const slope = (x > 0 ? lum(i - 1) : 0) - (x < W - 1 ? lum(i + 1) : 0)
-				+ (y > 0 ? lum(i - W) : 0) - (y < H - 1 ? lum(i + W) : 0);
+			const slope = (x > 0 ? lumArr[i - 1] : 0) - (x < W - 1 ? lumArr[i + 1] : 0)
+				+ (y > 0 ? lumArr[i - W] : 0) - (y < H - 1 ? lumArr[i + W] : 0);
 			const light = Math.max(0.6, Math.min(1.4, 1 + slope * 0.25));
-			for (let c = 0; c < 3; c++)
-				px[i * 4 + c] = 255 * (1 - Math.exp(-dye[c][i] * light * 1.6));
+			for (let c = 0; c < 3; c++) {
+				const xin = dye[c][i] * light * 1.6;
+				let e;
+				if (xin <= 0) e = 1;
+				else if (xin >= lutMax) e = lut[lut.length - 1];
+				else e = lut[(xin * lutScale) | 0];
+				px[i * 4 + c] = 255 * (1 - e);
+			}
 			px[i * 4 + 3] = 255;
 		}
 		this.smallCtx.putImageData(this.imageData, 0, 0);
