@@ -185,8 +185,12 @@ async function main() {
     if (typeof minified.code !== 'string') throw new Error('Terser did not return code.');
 
     const scriptTag = '\t<script>' + minified.code + '</script>\n';
-    const outHtml = stripLocalScripts(html).replace(/<\/body>/i, scriptTag + '</body>');
+    let outHtml = stripLocalScripts(html).replace(/<\/body>/i, scriptTag + '</body>');
     const htmlName = ie ? 'index.unity.html' : 'index.html';
+    if (ie) {
+      const mouseShim = "\t<script>(function(){if(navigator.pointerEnabled!==false)return;var c=document.querySelector('canvas');if(!c||!window.fluidPointerDown)return;var down=false;function e(ev){ev=ev||window.event;return {clientX:ev.clientX,clientY:ev.clientY,pointerId:'mouse'};}c.onmousedown=function(ev){down=true;window.fluidPointerDown(e(ev));};c.onmousemove=function(ev){if(!down)return;window.fluidPointerMove(e(ev));};document.onmouseup=function(ev){if(!down)return;down=false;window.fluidPointerUp(e(ev));};}());</script>\n";
+      outHtml = outHtml.replace(/<\/body>/i, mouseShim + '</body>');
+    }
     fs.writeFileSync(path.resolve(outDir, htmlName), outHtml, 'utf8');
 
     if (ie) {
@@ -204,8 +208,7 @@ async function main() {
         );
       }
       // HTA mouse-event shim: only when navigator.pointerEnabled is explicitly false.
-      const htaMouseShim = "\t<script>(function(){if(navigator.pointerEnabled!==false)return;var c=document.querySelector('canvas');if(!c||!window.fluidPointerDown)return;var down=false;function e(ev){ev=ev||window.event;return {clientX:ev.clientX,clientY:ev.clientY,pointerId:'mouse'};}c.onmousedown=function(ev){down=true;window.fluidPointerDown(e(ev));};c.onmousemove=function(ev){if(!down)return;window.fluidPointerMove(e(ev));};document.onmouseup=function(ev){if(!down)return;down=false;window.fluidPointerUp(e(ev));};}());</script>\n";
-      htaHtml = htaHtml.replace(/<\/body>/i, htaMouseShim + '</body>');
+      // Mouse shim already injected into outHtml above; keep HTA in sync.
       fs.writeFileSync(path.resolve(outDir, 'fluids.hta'), htaHtml, 'utf8');
     }
 
