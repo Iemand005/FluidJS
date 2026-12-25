@@ -7,6 +7,7 @@ const GLOW = 0.15;
 // Set window.__fluidGlow = true before load to enable it.
 
 /** @typedef {import { DyedFluid } from "Fluid";} */
+/** @typedef {DyedFluid} C */
 class ColorFluid extends DyedFluid {
 }
 
