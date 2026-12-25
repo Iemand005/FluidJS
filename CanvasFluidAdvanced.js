@@ -65,12 +65,17 @@ class AdvancedFluid {
 		const ay = this.settings.accelEnabled ? this.accel.y : 0;
 		const fx = this.settings.force * ax * this.settings.accelScale;
 		const fy = this.settings.force * ay * this.settings.accelScale;
-		const buoyancy = this.settings.accelEnabled
-			? (this.settings.flames ? -this.settings.buoyancy * 0.5 : this.settings.buoyancy * 0.5)
-			: 0;
+		let gx = ax, gy = ay;
+		const gmag = Math.hypot(gx, gy);
+		if (gmag < 1e-3) { gx = 0; gy = 1; }
+		else { gx /= gmag; gy /= gmag; }
+		const b = this.settings.accelEnabled ? this.settings.buoyancy * 0.5 : 0;
+		const sign = this.settings.flames ? -1 : 1;
+		const bx = sign * gx * b;
+		const by = sign * gy * b;
 		for (let i = 0; i < f.u.length; i++) {
-			f.u[i] += fx;
-			f.v[i] += fy + buoyancy;
+			f.u[i] += fx + bx;
+			f.v[i] += fy + by;
 		}
 	}
 
