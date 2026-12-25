@@ -15,7 +15,8 @@ class AdvancedFluid {
 			accelEnabled: false,
 			decay: 0.9,
 			swirliness: 0.29,
-			flameSize: 5
+			flameSize: 5,
+			turbulence: 0.35
 		};
 		this.accel = { x: 0, y: 0 };
 		this.menuOpen = false;
@@ -62,6 +63,17 @@ class AdvancedFluid {
 		f.viscosity = this.settings.viscosity;
 		f.fade = this.settings.decay;
 		f.splatRadius = this.settings.flameSize;
+		if (this.settings.flames && this.settings.turbulence > 0) {
+			const t = (typeof performance !== "undefined" ? performance.now() : Date.now()) * 0.001;
+			const amp = this.settings.turbulence * 0.04;
+			const W = f.W, H = f.H;
+			for (let y = 0, i = 0; y < H; y++) {
+				for (let x = 0; x < W; x++, i++) {
+					f.u[i] += Math.sin(x * 0.17 + t * 1.3) * Math.cos(y * 0.13 - t * 0.9) * amp;
+					f.v[i] += Math.sin(x * 0.11 - t * 0.7 + y * 0.15) * Math.cos(y * 0.09 + t * 1.1) * amp;
+				}
+			}
+		}
 		const ax = this.settings.accelEnabled ? this.accel.x : 0;
 		const ay = this.settings.accelEnabled ? this.accel.y : 0;
 		if (!this.settings.accelEnabled) return;
@@ -100,8 +112,16 @@ class AdvancedFluid {
 			const i = y * W + x;
 			const val = Math.min(1, Math.max(0, lumArr[i]));
 			let R = 0, G = 0, B = 0;
-			if (val < 0.25) {
-				R = val * 4 * 255;
+			if (val < 0.15) {
+				const k = val / 0.15;
+				R = 40 * k;
+				G = 55 * k;
+				B = 85 * k;
+			} else if (val < 0.25) {
+				const k = (val - 0.15) / 0.1;
+				R = 40 + 215 * k;
+				G = 55 * (1 - k);
+				B = 85 * (1 - k);
 			} else if (val < 0.5) {
 				R = 255;
 				G = (val - 0.25) * 4 * 255;
@@ -239,6 +259,7 @@ class AdvancedFluid {
 		makeRange("Decay", "decay", 0.9, 0.999, 0.001);
 		makeRange("Swirliness", "swirliness", 0, 0.5, 0.01);
 		makeRange("Flame size", "flameSize", 1, 8, 0.5);
+		makeRange("Turbulence", "turbulence", 0, 1, 0.01);
 
 		// Accelerometer
 		const accelWrap = document.createElement("div");
