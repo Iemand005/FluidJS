@@ -114,14 +114,14 @@ class AdvancedFluid {
 			let R = 0, G = 0, B = 0;
 			if (val < 0.15) {
 				const k = val / 0.15;
-				R = 40 * k;
-				G = 55 * k;
-				B = 85 * k;
+				R = 20 * k;
+				G = 26 * k;
+				B = 40 * k;
 			} else if (val < 0.25) {
 				const k = (val - 0.15) / 0.1;
-				R = 40 + 215 * k;
-				G = 55 * (1 - k);
-				B = 85 * (1 - k);
+				R = 20 + 235 * k;
+				G = 26 * (1 - k);
+				B = 40 * (1 - k);
 			} else if (val < 0.5) {
 				R = 255;
 				G = (val - 0.25) * 4 * 255;
@@ -305,27 +305,41 @@ class AdvancedFluid {
 			self.accel.y = sign * (a.y || 0) / 9.81;
 		};
 
+		let enabled = false;
+		const setEnabled = (on) => {
+			if (on) {
+				window.addEventListener("devicemotion", handler);
+				self.settings.accelEnabled = true;
+				button.textContent = "Accelerometer on";
+			} else {
+				window.removeEventListener("devicemotion", handler);
+				self.settings.accelEnabled = false;
+				self.accel.x = 0;
+				self.accel.y = 0;
+				button.textContent = "Enable accelerometer";
+			}
+			enabled = on;
+			button.disabled = false;
+		};
+
 		if (typeof DeviceMotionEvent !== "undefined" &&
 			typeof DeviceMotionEvent.requestPermission === "function") {
 			button.onclick = async () => {
+				if (enabled) {
+					setEnabled(false);
+					return;
+				}
 				try {
 					const result = await DeviceMotionEvent.requestPermission();
-					if (result === "granted") {
-						window.addEventListener("devicemotion", handler);
-						self.settings.accelEnabled = true;
-						button.textContent = "Accelerometer on";
-					} else {
-						button.textContent = "Permission denied";
-					}
+					if (result === "granted") setEnabled(true);
+					else button.textContent = "Permission denied";
 				} catch (err) {
 					button.textContent = "Accelerometer error";
 				}
 			};
 		} else if (typeof window !== "undefined" && "DeviceMotionEvent" in window) {
-			window.addEventListener("devicemotion", handler);
-			this.settings.accelEnabled = true;
-			button.textContent = "Accelerometer on";
-			button.disabled = true;
+			button.onclick = () => setEnabled(!enabled);
+			setEnabled(true);
 		} else {
 			button.textContent = "No accelerometer";
 			button.disabled = true;
