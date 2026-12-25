@@ -2,6 +2,9 @@
 const GRID = 96, PASSES = 24, SWIRL = 0.15, FADE = 0.99;
 const IE = (typeof document !== "undefined" && !!document.documentMode);
 const DYE = IE ? 1 : 2;   // colour cells per velocity cell: 1 = fastest, 3 = sharpest
+const GLOW = 0.15;
+// Glow is disabled by default (expensive full-canvas compositing pass).
+// Set window.__fluidGlow = true before load to enable it.
 
 
 class ColorFluid extends DyedFluid {
@@ -79,6 +82,14 @@ class FluidRenderer extends Graphics2D {
 			px[i * 4 + 3] = 255;
 		}
 		this.ctx.putImageData(this.imageData, 0, 0);
+		if (typeof window !== "undefined" && window.__fluidGlow) {
+			const ctx = this.ctx;
+			ctx.globalCompositeOperation = "lighter";
+			ctx.globalAlpha = GLOW;
+			ctx.drawImage(this.canvas, 0, 0);
+			ctx.globalAlpha = 1;
+			ctx.globalCompositeOperation = "source-over";
+		}
 	}
 }
 
