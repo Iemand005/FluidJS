@@ -254,7 +254,7 @@ class AdvancedFluid {
 			const a = (e && (e.accelerationIncludingGravity || e.acceleration));
 			if (!a) return;
 			const clamp = (v) => Math.max(-0.3, Math.min(0.3, v));
-			self.accel.x = clamp((a.x || 0) / 9.81);
+			self.accel.x = clamp(-(a.x || 0) / 9.81);
 			self.accel.y = clamp(-(a.y || 0) / 9.81);
 		};
 
