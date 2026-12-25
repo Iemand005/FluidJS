@@ -12,9 +12,7 @@ class TerminalFluid {
 	/** @type {DyedFluid} */
 	fluid
 
-	/** last mouse position, null when the button is up
-	 * @type {{ x: number; y: number } | null} */
-	last = null
+	
 
 	/**
 	 * @param {number} channels
@@ -24,6 +22,9 @@ class TerminalFluid {
 		this.channels = channels
 		this.solid = solid
 		this.resize()
+		
+		/**  @type {{ x: number; y: number } | null} */
+		this.lastMousePos = null;
 
 		process.stdin.setRawMode(true)
 		// mouse drag reporting on, cursor hidden, screen cleared
@@ -52,7 +53,7 @@ class TerminalFluid {
 		const w = process.stdout.columns, h = process.stdout.rows
 		// 1 dye cell per character
 		this.fluid = new DyedFluid(w, h, this.channels, 1, FADE)
-		this.last = null
+		this.lastMousePos = null
 		process.stdout.write('\x1b[2J')
 	}
 
@@ -67,11 +68,11 @@ class TerminalFluid {
 			const x = Number(m[2]) - 1
 			const y = Number(m[3]) - 1
 
-			if (m[4] === 'm') this.last = null           // released
+			if (m[4] === 'm') this.lastMousePos = null           // released
 			else if (button === 0 || button === 32) {    // left press or drag
 				if (button === 0) this.newStroke()
 				this.paint(x, y, button === 32)
-				this.last = { x, y }
+				this.lastMousePos = { x, y }
 			}
 		}
 	}
@@ -82,7 +83,7 @@ class TerminalFluid {
 	 * @param {boolean} dragging
 	 */
 	paint(x, y, dragging) {
-		const { fluid, last } = this
+		const { fluid, lastMousePos: last } = this
 		const { W, u, v, dye } = fluid
 		const ink = this.ink()
 		const moving = dragging && last
