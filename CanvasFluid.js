@@ -157,7 +157,7 @@ function render(now) {
 	accumulator = Math.min(accumulator + (now - lastTime) / 1000, dt * 3);
 	lastTime = now;
 	while (accumulator >= dt) {
-cunti		// keep emitting smoke for pointers that are held still
+		// keep emitting smoke for pointers that are held still
 		for (const id in pointers) {
 			const p = pointers[id];
 			if (!p) continue;
