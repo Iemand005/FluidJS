@@ -9,10 +9,6 @@ const FADE = 0.999    // dye kept each step
 const FPS = 60
 
 class TerminalFluid {
-	/** @type {DyedFluid} */
-	fluid
-
-	
 
 	/**
 	 * @param {number} channels
@@ -21,7 +17,7 @@ class TerminalFluid {
 	constructor(channels, solid) {
 		this.channels = channels
 		this.solid = solid
-		this.resize()
+		this.fluid = this.resize();
 		
 		/**  @type {{ x: number; y: number } | null} */
 		this.lastMousePos = null;
@@ -49,12 +45,13 @@ class TerminalFluid {
 	}
 
 	// a new fluid gets every array the right size
-	resize = () => {
+	resize() {
 		const w = process.stdout.columns, h = process.stdout.rows
 		// 1 dye cell per character
 		this.fluid = new DyedFluid(w, h, this.channels, 1, FADE)
 		this.lastMousePos = null
 		process.stdout.write('\x1b[2J')
+		return this.fluid;
 	}
 
 	/** @param {Buffer} data */
