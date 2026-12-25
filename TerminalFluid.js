@@ -125,7 +125,8 @@ class TerminalFluid {
 	 */
 	block(r, g, b) {
 		// rounded to steps of 8 so neighbours share colours and frames stay small
-		const byte = (value) => Math.round(Math.min(1, value) * 31) * 8
+		/** @param {number} value */
+		const byte = value => Math.round(Math.min(1, value) * 31) * 8
 		const R = byte(r), G = byte(g), B = byte(b)
 		if (R + G + B === 0) return ' '
 		return this.color(R, G, B) + '█'
