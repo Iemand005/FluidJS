@@ -278,7 +278,7 @@ class AdvancedFluid {
 			const beta = e.beta * toRad, gamma = e.gamma * toRad;
 			// Gravity in screen-plane coords: x right, y down.
 			self.accel.x = Math.sin(gamma) * Math.cos(beta);
-			self.accel.y = Math.sin(beta);
+			self.accel.y = -Math.sin(beta);
 		};
 		const motionHandler = (e) => {
 			const a = (e && (e.accelerationIncludingGravity || e.acceleration));
