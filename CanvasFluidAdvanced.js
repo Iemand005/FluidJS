@@ -59,7 +59,9 @@ class AdvancedFluid {
 		const ay = this.settings.accelEnabled ? this.accel.y : 0;
 		const fx = this.settings.force * ax * this.settings.accelScale;
 		const fy = this.settings.force * ay * this.settings.accelScale;
-		const buoyancy = this.settings.flames ? -this.settings.buoyancy * 0.5 : 0;
+		const buoyancy = this.settings.flames
+			? -this.settings.buoyancy * 0.5
+			: this.settings.buoyancy * 0.5;
 		for (let i = 0; i < f.u.length; i++) {
 			f.u[i] += fx;
 			f.v[i] += fy + buoyancy;
