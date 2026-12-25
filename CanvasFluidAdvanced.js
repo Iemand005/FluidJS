@@ -7,6 +7,7 @@ class AdvancedFluid {
 		this.fluid = renderer.fluid;
 		this.settings = {
 			force: 1,
+			viscosity: 0,
 			buoyancy: 0.5,
 			accelScale: 2,
 			glow: (typeof window !== "undefined" && !!window.__fluidGlow),
@@ -14,6 +15,7 @@ class AdvancedFluid {
 			accelEnabled: false
 		};
 		this.accel = { x: 0, y: 0 };
+		this.menuOpen = false;
 		this._wrapRenderer();
 		this._buildUI();
 		this._setupAccelerometer();
@@ -52,6 +54,7 @@ class AdvancedFluid {
 	applyForces() {
 		const f = this.fluid;
 		if (!f) return;
+		f.viscosity = this.settings.viscosity;
 		const ax = this.settings.accelEnabled ? this.accel.x : 0;
 		const ay = this.settings.accelEnabled ? this.accel.y : 0;
 		const fx = this.settings.force * ax * this.settings.accelScale;
@@ -118,30 +121,96 @@ class AdvancedFluid {
 	}
 
 	_buildUI() {
-		const panel = document.createElement("div");
-		panel.style.position = "fixed";
-		panel.style.top = "10px";
-		panel.style.right = "10px";
-		panel.style.zIndex = "1000";
-		panel.style.padding = "10px";
-		panel.style.background = "rgba(0,0,0,0.6)";
-		panel.style.color = "#fff";
-		panel.style.fontFamily = "sans-serif";
-		panel.style.fontSize = "12px";
-		panel.style.borderRadius = "6px";
-		panel.style.minWidth = "180px";
+		const self = this;
 
-		const title = document.createElement("div");
-		title.textContent = "Advanced Fluid";
-		title.style.fontWeight = "bold";
-		title.style.marginBottom = "8px";
-		panel.appendChild(title);
+		// Hamburger button (touch friendly, bottom right)
+		const btn = document.createElement("button");
+		btn.type = "button";
+		btn.setAttribute("aria-label", "Open settings");
+		btn.style.position = "fixed";
+		btn.style.right = "16px";
+		btn.style.bottom = "16px";
+		btn.style.zIndex = "1100";
+		btn.style.width = "52px";
+		btn.style.height = "52px";
+		btn.style.borderRadius = "50%";
+		btn.style.border = "none";
+		btn.style.background = "rgba(0,0,0,0.7)";
+		btn.style.color = "#fff";
+		btn.style.fontSize = "22px";
+		btn.style.lineHeight = "1";
+		btn.style.cursor = "pointer";
+		btn.style.touchAction = "manipulation";
+		btn.style.display = "flex";
+		btn.style.alignItems = "center";
+		btn.style.justifyContent = "center";
+		btn.innerHTML = "&#9776;";
+		document.body.appendChild(btn);
+		this.menuButton = btn;
 
-		const addRange = (label, key, min, max, step) => {
+		// Overlay
+		const overlay = document.createElement("div");
+		overlay.style.position = "fixed";
+		overlay.style.inset = "0";
+		overlay.style.zIndex = "1090";
+		overlay.style.background = "rgba(0,0,0,0.45)";
+		overlay.style.backdropFilter = "blur(2px)";
+		overlay.style.display = "none";
+		overlay.style.alignItems = "center";
+		overlay.style.justifyContent = "center";
+		overlay.style.padding = "16px";
+		overlay.style.touchAction = "manipulation";
+		document.body.appendChild(overlay);
+		this.overlay = overlay;
+
+		// Card
+		const card = document.createElement("div");
+		card.style.background = "rgba(20,20,20,0.92)";
+		card.style.color = "#fff";
+		card.style.borderRadius = "14px";
+		card.style.padding = "20px";
+		card.style.width = "min(92vw, 420px)";
+		card.style.maxHeight = "85vh";
+		card.style.overflow = "auto";
+		card.style.fontFamily = "system-ui, sans-serif";
+		card.style.boxShadow = "0 10px 40px rgba(0,0,0,0.5)";
+		overlay.appendChild(card);
+
+		const header = document.createElement("div");
+		header.style.display = "flex";
+		header.style.justifyContent = "space-between";
+		header.style.alignItems = "center";
+		header.style.marginBottom = "14px";
+		const title = document.createElement("h2");
+		title.textContent = "Settings";
+		title.style.margin = "0";
+		title.style.fontSize = "20px";
+		const closeBtn = document.createElement("button");
+		closeBtn.type = "button";
+		closeBtn.innerHTML = "&times;";
+		closeBtn.style.background = "transparent";
+		closeBtn.style.border = "none";
+		closeBtn.style.color = "#fff";
+		closeBtn.style.fontSize = "26px";
+		closeBtn.style.cursor = "pointer";
+		closeBtn.style.touchAction = "manipulation";
+		header.appendChild(title);
+		header.appendChild(closeBtn);
+		card.appendChild(header);
+
+		const makeRange = (label, key, min, max, step) => {
 			const wrap = document.createElement("div");
-			wrap.style.marginBottom = "6px";
-			const lab = document.createElement("label");
-			lab.textContent = label + ": ";
+			wrap.style.marginBottom = "14px";
+			const lab = document.createElement("div");
+			lab.style.display = "flex";
+			lab.style.justifyContent = "space-between";
+			lab.style.marginBottom = "4px";
+			const name = document.createElement("span");
+			name.textContent = label;
+			const val = document.createElement("span");
+			val.textContent = this.settings[key];
+			lab.appendChild(name);
+			lab.appendChild(val);
 			const input = document.createElement("input");
 			input.type = "range";
 			input.min = min;
@@ -149,58 +218,93 @@ class AdvancedFluid {
 			input.step = step;
 			input.value = this.settings[key];
 			input.style.width = "100%";
-			const val = document.createElement("span");
-			val.textContent = this.settings[key];
+			input.style.touchAction = "manipulation";
 			input.oninput = (e) => {
 				this.settings[key] = parseFloat(e.target.value);
 				val.textContent = this.settings[key];
+				if (key === "viscosity" && this.fluid) this.fluid.viscosity = this.settings.viscosity;
 			};
 			wrap.appendChild(lab);
 			wrap.appendChild(input);
-			wrap.appendChild(val);
-			panel.appendChild(wrap);
+			card.appendChild(wrap);
 		};
 
-		const addToggle = (label, key, onChange) => {
-			const wrap = document.createElement("div");
-			wrap.style.marginBottom = "6px";
+		const makeToggle = (label, key, onChange) => {
+			const wrap = document.createElement("label");
+			wrap.style.display = "flex";
+			wrap.style.alignItems = "center";
+			wrap.style.justifyContent = "space-between";
+			wrap.style.marginBottom = "14px";
+			wrap.style.cursor = "pointer";
+			wrap.style.touchAction = "manipulation";
+			const name = document.createElement("span");
+			name.textContent = label;
 			const input = document.createElement("input");
 			input.type = "checkbox";
 			input.checked = !!this.settings[key];
-			const lab = document.createElement("label");
-			lab.textContent = " " + label;
+			input.style.width = "20px";
+			input.style.height = "20px";
 			input.onchange = (e) => {
 				this.settings[key] = e.target.checked;
 				if (onChange) onChange(e.target.checked);
 			};
+			wrap.appendChild(name);
 			wrap.appendChild(input);
-			wrap.appendChild(lab);
-			panel.appendChild(wrap);
+			card.appendChild(wrap);
 		};
 
-		addToggle("Flames", "flames", (v) => {
+		makeToggle("Flame mode", "flames", (v) => {
 			if (v) this.settings.buoyancy = this.settings.buoyancy || 0.5;
 		});
-		addToggle("Glow", "glow", (v) => {
+		makeToggle("Glow", "glow", (v) => {
 			window.__fluidGlow = v;
 		});
-		addRange("Force", "force", 0, 5, 0.1);
-		addRange("Buoyancy", "buoyancy", 0, 2, 0.1);
-		addRange("Accel scale", "accelScale", 0, 5, 0.1);
+		makeRange("Viscosity", "viscosity", 0, 1, 0.01);
+		makeRange("Force", "force", 0, 5, 0.1);
+		makeRange("Buoyancy", "buoyancy", 0, 2, 0.1);
+		makeRange("Accel scale", "accelScale", 0, 5, 0.1);
 
-		const resetBtn = document.createElement("button");
-		resetBtn.textContent = "Reset";
-		resetBtn.style.marginTop = "6px";
-		resetBtn.onclick = () => this.reset();
-		panel.appendChild(resetBtn);
-
+		// Accelerometer
+		const accelWrap = document.createElement("div");
+		accelWrap.style.marginBottom = "14px";
 		this.accelButton = document.createElement("button");
-		this.accelButton.style.marginTop = "6px";
-		this.accelButton.style.display = "block";
+		this.accelButton.type = "button";
 		this.accelButton.textContent = "Enable accelerometer";
-		panel.appendChild(this.accelButton);
+		this.accelButton.style.width = "100%";
+		this.accelButton.style.padding = "10px";
+		this.accelButton.style.borderRadius = "8px";
+		this.accelButton.style.border = "none";
+		this.accelButton.style.background = "#333";
+		this.accelButton.style.color = "#fff";
+		this.accelButton.style.cursor = "pointer";
+		this.accelButton.style.touchAction = "manipulation";
+		accelWrap.appendChild(this.accelButton);
+		card.appendChild(accelWrap);
 
-		document.body.appendChild(panel);
+		// Reset
+		const resetBtn = document.createElement("button");
+		resetBtn.type = "button";
+		resetBtn.textContent = "Reset simulation";
+		resetBtn.style.width = "100%";
+		resetBtn.style.padding = "10px";
+		resetBtn.style.borderRadius = "8px";
+		resetBtn.style.border = "none";
+		resetBtn.style.background = "#552222";
+		resetBtn.style.color = "#fff";
+		resetBtn.style.cursor = "pointer";
+		resetBtn.style.touchAction = "manipulation";
+		resetBtn.onclick = () => this.reset();
+		card.appendChild(resetBtn);
+
+		const toggleMenu = (open) => {
+			this.menuOpen = open;
+			overlay.style.display = open ? "flex" : "none";
+		};
+		btn.onclick = () => toggleMenu(true);
+		closeBtn.onclick = () => toggleMenu(false);
+		overlay.addEventListener("click", (e) => {
+			if (e.target === overlay) toggleMenu(false);
+		});
 	}
 
 	_setupAccelerometer() {
