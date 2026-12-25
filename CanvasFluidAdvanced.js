@@ -6,7 +6,7 @@ class AdvancedFluid {
 		this.renderer = renderer;
 		this.fluid = renderer.fluid;
 		this.settings = {
-cange			force: 0.2,
+			force: 0.2,
 			viscosity: 0.45,
 			buoyancy: 0.1,
 			accelScale: 0.1,
