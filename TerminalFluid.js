@@ -33,6 +33,8 @@ class TerminalFluid {
 		process.stdin.on('data', this.onData)
 
 		setInterval(() => this.tick(), 1000 / FPS)
+		
+		this.lastColor = ''
 	}
 
 	tick() {
