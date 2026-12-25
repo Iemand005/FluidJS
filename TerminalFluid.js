@@ -27,7 +27,7 @@ class TerminalFluid {
 
 		process.stdin.setRawMode(true)
 		// mouse drag reporting on, cursor hidden, screen cleared
-		process.stdout.write('\x1b[?1002h\x1b[?1006h\x1b[?25l\x1b[2J')
+		process.stdout.write('\x1b[?1002h\x1b[?1006h\x1b[?25l\x1b[?7l\x1b[2J')
 
 		process.stdout.on('resize', this.resize)
 		process.stdin.on('data', this.onData)
@@ -47,7 +47,7 @@ class TerminalFluid {
 
 	// a new fluid gets every array the right size
 	resize = () => {
-		const w = process.stdout.columns, h = process.stdout.rows - 1
+		const w = process.stdout.columns, h = process.stdout.rows
 		// 1 dye cell per character
 		this.fluid = new DyedFluid(w, h, this.channels, 1, FADE)
 		this.last = null
@@ -107,7 +107,7 @@ class TerminalFluid {
 		for (let y = 0; y < H; y++) {
 			for (let x = 0; x < W; x++)
 				frame += this.cell(y * W + x)
-			frame += '\n'
+			if (y < H - 1) frame += '\n'
 		}
 		process.stdout.write(frame + '\x1b[0m')
 	}
@@ -154,7 +154,7 @@ class TerminalFluid {
 	cell(i) { throw new Error('cell() not implemented') }
 
 	quit() {
-		process.stdout.write('\x1b[0m\x1b[?1002l\x1b[?1006l\x1b[?25h')
+		process.stdout.write('\x1b[0m\x1b[?1002l\x1b[?1006l\x1b[?7h\x1b[?25h')
 		process.exit()
 	}
 }
