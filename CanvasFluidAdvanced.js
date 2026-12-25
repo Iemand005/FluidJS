@@ -128,99 +128,56 @@ class AdvancedFluid {
 		// Hamburger button (touch friendly, bottom right)
 		const btn = document.createElement("button");
 		btn.type = "button";
+		btn.className = "fluid-menu-btn";
 		btn.setAttribute("aria-label", "Open settings");
-		btn.style.position = "fixed";
-		btn.style.right = "16px";
-		btn.style.bottom = "16px";
-		btn.style.zIndex = "1100";
-		btn.style.width = "52px";
-		btn.style.height = "52px";
-		btn.style.borderRadius = "50%";
-		btn.style.border = "none";
-		btn.style.background = "rgba(0,0,0,0.7)";
-		btn.style.color = "#fff";
-		btn.style.fontSize = "22px";
-		btn.style.lineHeight = "1";
-		btn.style.cursor = "pointer";
-		btn.style.touchAction = "manipulation";
-		btn.style.display = "flex";
-		btn.style.alignItems = "center";
-		btn.style.justifyContent = "center";
 		btn.innerHTML = "&#9776;";
 		document.body.appendChild(btn);
 		this.menuButton = btn;
 
 		// Overlay
 		const overlay = document.createElement("div");
-		overlay.style.position = "fixed";
-		overlay.style.inset = "0";
-		overlay.style.zIndex = "1090";
-		overlay.style.background = "rgba(0,0,0,0.45)";
-		overlay.style.backdropFilter = "blur(2px)";
-		overlay.style.display = "none";
-		overlay.style.alignItems = "center";
-		overlay.style.justifyContent = "center";
-		overlay.style.padding = "16px";
-		overlay.style.touchAction = "manipulation";
+		overlay.className = "fluid-overlay";
 		document.body.appendChild(overlay);
 		this.overlay = overlay;
 
 		// Card
 		const card = document.createElement("div");
-		card.style.background = "rgba(20,20,20,0.92)";
-		card.style.color = "#fff";
-		card.style.borderRadius = "14px";
-		card.style.padding = "20px";
-		card.style.width = "min(92vw, 420px)";
-		card.style.maxHeight = "85vh";
-		card.style.overflow = "auto";
-		card.style.fontFamily = "system-ui, sans-serif";
-		card.style.boxShadow = "0 10px 40px rgba(0,0,0,0.5)";
+		card.className = "fluid-card";
 		overlay.appendChild(card);
 
 		const header = document.createElement("div");
-		header.style.display = "flex";
-		header.style.justifyContent = "space-between";
-		header.style.alignItems = "center";
-		header.style.marginBottom = "14px";
+		header.className = "fluid-header";
 		const title = document.createElement("h2");
+		title.className = "fluid-title";
 		title.textContent = "Settings";
-		title.style.margin = "0";
-		title.style.fontSize = "20px";
 		const closeBtn = document.createElement("button");
 		closeBtn.type = "button";
+		closeBtn.className = "fluid-close";
 		closeBtn.innerHTML = "&times;";
-		closeBtn.style.background = "transparent";
-		closeBtn.style.border = "none";
-		closeBtn.style.color = "#fff";
-		closeBtn.style.fontSize = "26px";
-		closeBtn.style.cursor = "pointer";
-		closeBtn.style.touchAction = "manipulation";
 		header.appendChild(title);
 		header.appendChild(closeBtn);
 		card.appendChild(header);
 
 		const makeRange = (label, key, min, max, step) => {
 			const wrap = document.createElement("div");
-			wrap.style.marginBottom = "14px";
+			wrap.className = "fluid-range-wrap";
 			const lab = document.createElement("div");
-			lab.style.display = "flex";
-			lab.style.justifyContent = "space-between";
-			lab.style.marginBottom = "4px";
+			lab.className = "fluid-range-lab";
 			const name = document.createElement("span");
+			name.className = "fluid-range-name";
 			name.textContent = label;
 			const val = document.createElement("span");
+			val.className = "fluid-range-val";
 			val.textContent = this.settings[key];
 			lab.appendChild(name);
 			lab.appendChild(val);
 			const input = document.createElement("input");
 			input.type = "range";
+			input.className = "fluid-range";
 			input.min = min;
 			input.max = max;
 			input.step = step;
 			input.value = this.settings[key];
-			input.style.width = "100%";
-			input.style.touchAction = "manipulation";
 			input.oninput = (e) => {
 				this.settings[key] = parseFloat(e.target.value);
 				val.textContent = this.settings[key];
@@ -233,19 +190,14 @@ class AdvancedFluid {
 
 		const makeToggle = (label, key, onChange) => {
 			const wrap = document.createElement("label");
-			wrap.style.display = "flex";
-			wrap.style.alignItems = "center";
-			wrap.style.justifyContent = "space-between";
-			wrap.style.marginBottom = "14px";
-			wrap.style.cursor = "pointer";
-			wrap.style.touchAction = "manipulation";
+			wrap.className = "fluid-toggle-wrap";
 			const name = document.createElement("span");
+			name.className = "fluid-toggle-name";
 			name.textContent = label;
 			const input = document.createElement("input");
 			input.type = "checkbox";
+			input.className = "fluid-toggle";
 			input.checked = !!this.settings[key];
-			input.style.width = "20px";
-			input.style.height = "20px";
 			input.onchange = (e) => {
 				this.settings[key] = e.target.checked;
 				if (onChange) onChange(e.target.checked);
@@ -268,39 +220,25 @@ class AdvancedFluid {
 
 		// Accelerometer
 		const accelWrap = document.createElement("div");
-		accelWrap.style.marginBottom = "14px";
+		accelWrap.className = "fluid-accel-wrap";
 		this.accelButton = document.createElement("button");
 		this.accelButton.type = "button";
+		this.accelButton.className = "fluid-accel-btn";
 		this.accelButton.textContent = "Enable accelerometer";
-		this.accelButton.style.width = "100%";
-		this.accelButton.style.padding = "10px";
-		this.accelButton.style.borderRadius = "8px";
-		this.accelButton.style.border = "none";
-		this.accelButton.style.background = "#333";
-		this.accelButton.style.color = "#fff";
-		this.accelButton.style.cursor = "pointer";
-		this.accelButton.style.touchAction = "manipulation";
 		accelWrap.appendChild(this.accelButton);
 		card.appendChild(accelWrap);
 
 		// Reset
 		const resetBtn = document.createElement("button");
 		resetBtn.type = "button";
+		resetBtn.className = "fluid-reset-btn";
 		resetBtn.textContent = "Reset simulation";
-		resetBtn.style.width = "100%";
-		resetBtn.style.padding = "10px";
-		resetBtn.style.borderRadius = "8px";
-		resetBtn.style.border = "none";
-		resetBtn.style.background = "#552222";
-		resetBtn.style.color = "#fff";
-		resetBtn.style.cursor = "pointer";
-		resetBtn.style.touchAction = "manipulation";
 		resetBtn.onclick = () => this.reset();
 		card.appendChild(resetBtn);
 
 		const toggleMenu = (open) => {
 			this.menuOpen = open;
-			overlay.style.display = open ? "flex" : "none";
+			overlay.classList.toggle("open", open);
 		};
 		btn.onclick = () => toggleMenu(true);
 		closeBtn.onclick = () => toggleMenu(false);

@@ -13,15 +13,7 @@ class ColorFluid extends DyedFluid {
 class FluidRenderer extends Graphics2D {
 	constructor() {
 		super();
-		var style = this.canvas.style;
-		style.position = "fixed";
-		style.left = "0";
-		style.top = "0";
-		style.width = "100%";
-		style.height = "100%";
-		style.msTouchAction = "none";
-		style.touchAction = "none";
-		style.background = "#000";
+		this.canvas.className = "fluid-canvas";
 		/** @type {ColorFluid} */
 		this.fluid = new ColorFluid(1, 1, 3, DYE);
 		// reused luminance buffer
@@ -50,8 +42,6 @@ class FluidRenderer extends Graphics2D {
 		// bitmap at native simulation resolution; CSS scales to the window
 		this.canvas.width = dw;
 		this.canvas.height = dh;
-		this.canvas.style.width = "100%";
-		this.canvas.style.height = "100%";
 		this.imageData = this.ctx.createImageData(dw, dh);
 		this.lumBuffer = new Float32Array(dw * dh);
 		return 1;
@@ -95,7 +85,6 @@ class FluidRenderer extends Graphics2D {
 
 const renderer = new FluidRenderer();
 const canvas = renderer.canvas;
-document.body.style.margin = "0";
 document.body.appendChild(canvas);
 
 let resizeTimer;
