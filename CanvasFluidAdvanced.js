@@ -6,16 +6,16 @@ class AdvancedFluid {
 		this.renderer = renderer;
 		this.fluid = renderer.fluid;
 		this.settings = {
-			force: 0.1,
-			viscosity: 0,
+cange			force: 0.2,
+			viscosity: 0.45,
 			buoyancy: 0.1,
-			accelScale: 0.3,
+			accelScale: 0.1,
 			glow: (typeof window !== "undefined" && !!window.__fluidGlow),
 			flames: false,
 			accelEnabled: false,
 			decay: 0.9,
-			swirliness: 0.41,
-			flameSize: 3
+			swirliness: 0.29,
+			flameSize: 5
 		};
 		this.accel = { x: 0, y: 0 };
 		this.menuOpen = false;
