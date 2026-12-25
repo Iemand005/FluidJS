@@ -50,8 +50,9 @@ class TerminalFluid {
 		// 1 dye cell per character
 		const fluid = new DyedFluid(w, h, this.channels, 1, FADE)
 		this.lastMousePos = null
-		process.stdout.write('\x1b[2J')
-		return this.fluid = fluid;
+		process.stdout.write('\x1b[2J');
+		this.fluid = fluid;
+		return fluid;
 	}
 
 	/** @param {Buffer} data */
