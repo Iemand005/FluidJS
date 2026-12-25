@@ -136,6 +136,7 @@ function onPointerMove(ev) {
 	if (!p) return;
 	const [x, y] = toGrid(ev);
 	const dx = x - p.x, dy = y - p.y;
+	if (Math.hypot(dx, dy) < 0.75) { p.x = x; p.y = y; return; }   // ignore tiny movement
 	const steps = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 2));   // no gaps in fast strokes
 	const color = colour(p.hue += 0.03).map((c) => c * 0.25);
 	for (let s = 1; s <= steps; s++)

@@ -6,10 +6,10 @@ class AdvancedFluid {
 		this.renderer = renderer;
 		this.fluid = renderer.fluid;
 		this.settings = {
-			force: 1,
+			force: 0.5,
 			viscosity: 0,
-			buoyancy: 0.5,
-			accelScale: 2,
+			buoyancy: 0.15,
+			accelScale: 0.3,
 			glow: (typeof window !== "undefined" && !!window.__fluidGlow),
 			flames: false,
 			accelEnabled: false
@@ -59,7 +59,7 @@ class AdvancedFluid {
 		const ay = this.settings.accelEnabled ? this.accel.y : 0;
 		const fx = this.settings.force * ax * this.settings.accelScale;
 		const fy = this.settings.force * ay * this.settings.accelScale;
-		const buoyancy = this.settings.flames ? -this.settings.buoyancy : 0;
+		const buoyancy = this.settings.flames ? -this.settings.buoyancy * 0.5 : 0;
 		for (let i = 0; i < f.u.length; i++) {
 			f.u[i] += fx;
 			f.v[i] += fy + buoyancy;
@@ -313,8 +313,9 @@ class AdvancedFluid {
 		const handler = (e) => {
 			const a = (e && (e.accelerationIncludingGravity || e.acceleration));
 			if (!a) return;
-			self.accel.x = (a.x || 0) / 9.81;
-			self.accel.y = -(a.y || 0) / 9.81;
+			const clamp = (v) => Math.max(-0.3, Math.min(0.3, v));
+			self.accel.x = clamp((a.x || 0) / 9.81);
+			self.accel.y = clamp(-(a.y || 0) / 9.81);
 		};
 
 		if (typeof DeviceMotionEvent !== "undefined" &&
