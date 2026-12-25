@@ -6,7 +6,7 @@ const GLOW = 0.15;
 // Glow is disabled by default (expensive full-canvas compositing pass).
 // Set window.__fluidGlow = true before load to enable it.
 
-
+/** @typedef {import { DyedFluid } from "Fluid";} */
 class ColorFluid extends DyedFluid {
 }
 
@@ -14,7 +14,7 @@ class FluidRenderer extends Graphics2D {
 	constructor() {
 		super();
 		this.canvas.className = "fluid-canvas";
-		/** @type {ColorFluid} */
+		/** @type {DyedFluid} */
 		this.fluid = new ColorFluid(1, 1, 3, DYE);
 		// reused luminance buffer
 		this.lumBuffer = new Float32Array(1);
