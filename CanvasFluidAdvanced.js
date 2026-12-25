@@ -63,16 +63,23 @@ class AdvancedFluid {
 		f.splatRadius = this.settings.flameSize;
 		const ax = this.settings.accelEnabled ? this.accel.x : 0;
 		const ay = this.settings.accelEnabled ? this.accel.y : 0;
-		const fx = this.settings.force * ax * this.settings.accelScale;
-		const fy = this.settings.force * ay * this.settings.accelScale;
-		let gx = ax, gy = ay;
-		const gmag = Math.hypot(gx, gy);
-		if (gmag < 1e-3) { gx = 0; gy = 1; }
-		else { gx /= gmag; gy /= gmag; }
-		const b = this.settings.accelEnabled ? this.settings.buoyancy * 0.5 : 0;
-		const sign = this.settings.flames ? -1 : 1;
-		const bx = sign * gx * b;
-		const by = sign * gy * b;
+		if (!this.settings.accelEnabled) return;
+		const gmag = Math.hypot(ax, ay);
+		let dx, dy;
+		if (this.settings.flames) {
+			// Flame rises opposite gravity: accel points up.
+			if (gmag < 1e-3) { dx = 0; dy = -1; }
+			else { dx = ax / gmag; dy = ay / gmag; }
+		} else {
+			// Smoke falls with gravity: opposite of accel.
+			if (gmag < 1e-3) { dx = 0; dy = 1; }
+			else { dx = -ax / gmag; dy = -ay / gmag; }
+		}
+		const b = this.settings.buoyancy;
+		const fx = this.settings.flames ? 0 : this.settings.force * ax * this.settings.accelScale;
+		const fy = this.settings.flames ? 0 : this.settings.force * ay * this.settings.accelScale;
+		const bx = dx * b;
+		const by = dy * b;
 		for (let i = 0; i < f.u.length; i++) {
 			f.u[i] += fx + bx;
 			f.v[i] += fy + by;
