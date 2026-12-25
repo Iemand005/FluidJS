@@ -49,7 +49,8 @@ class AdvancedFluid {
 		const f = this.fluid;
 		const originalStep = f.step.bind(f);
 		f.step = function () {
-			if (self.settings.swirliness) self.fluid.swirl(self.settings.swirliness);
+			if (self.settings.swirliness && (self.settings.accelEnabled || self.settings.flames))
+				self.fluid.swirl(self.settings.swirliness);
 			self.applyForces();
 			originalStep();
 		};
@@ -274,9 +275,8 @@ class AdvancedFluid {
 		const handler = (e) => {
 			const a = (e && (e.accelerationIncludingGravity || e.acceleration));
 			if (!a) return;
-			const clamp = (v) => Math.max(-0.3, Math.min(0.3, v));
-			self.accel.x = clamp(-(a.x || 0) / 9.81);
-			self.accel.y = clamp(-(a.y || 0) / 9.81);
+			self.accel.x = (a.x || 0) / 9.81;
+			self.accel.y = (a.y || 0) / 9.81;
 		};
 
 		if (typeof DeviceMotionEvent !== "undefined" &&
