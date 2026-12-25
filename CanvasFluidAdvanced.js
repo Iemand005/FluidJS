@@ -272,37 +272,49 @@ class AdvancedFluid {
 	_setupAccelerometer() {
 		const self = this;
 		const button = this.accelButton;
-		const handler = (e) => {
+		const toRad = Math.PI / 180;
+		const orientationHandler = (e) => {
+			if (typeof e.beta !== "number" || typeof e.gamma !== "number") return;
+			const beta = e.beta * toRad, gamma = e.gamma * toRad;
+			// Gravity in screen-plane coords: x right, y down.
+			self.accel.x = Math.sin(gamma) * Math.cos(beta);
+			self.accel.y = Math.sin(beta);
+		};
+		const motionHandler = (e) => {
 			const a = (e && (e.accelerationIncludingGravity || e.acceleration));
 			if (!a) return;
 			self.accel.x = (a.x || 0) / 9.81;
 			self.accel.y = (a.y || 0) / 9.81;
 		};
+		const hasOrientation = typeof DeviceOrientationEvent !== "undefined";
+		const hasMotion = typeof DeviceMotionEvent !== "undefined";
+		if (!hasOrientation && !hasMotion) {
+			button.textContent = "No accelerometer";
+			button.disabled = true;
+			return;
+		}
+		const eventName = hasOrientation ? "deviceorientation" : "devicemotion";
+		const handler = hasOrientation ? orientationHandler : motionHandler;
+		const EventCtor = hasOrientation ? DeviceOrientationEvent : DeviceMotionEvent;
+		const enable = () => {
+			window.addEventListener(eventName, handler);
+			self.settings.accelEnabled = true;
+			button.textContent = "Accelerometer on";
+			button.disabled = true;
+		};
 
-		if (typeof DeviceMotionEvent !== "undefined" &&
-			typeof DeviceMotionEvent.requestPermission === "function") {
+		if (EventCtor && typeof EventCtor.requestPermission === "function") {
 			button.onclick = async () => {
 				try {
-					const result = await DeviceMotionEvent.requestPermission();
-					if (result === "granted") {
-						window.addEventListener("devicemotion", handler);
-						self.settings.accelEnabled = true;
-						button.textContent = "Accelerometer on";
-					} else {
-						button.textContent = "Permission denied";
-					}
+					const result = await EventCtor.requestPermission();
+					if (result === "granted") enable();
+					else button.textContent = "Permission denied";
 				} catch (err) {
 					button.textContent = "Accelerometer error";
 				}
 			};
-		} else if (typeof window !== "undefined" && "DeviceMotionEvent" in window) {
-			window.addEventListener("devicemotion", handler);
-			this.settings.accelEnabled = true;
-			button.textContent = "Accelerometer on";
-			button.disabled = true;
-		} else {
-			button.textContent = "No accelerometer";
-			button.disabled = true;
+		} else if (typeof window !== "undefined") {
+			enable();
 		}
 	}
 }
