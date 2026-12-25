@@ -8,13 +8,13 @@ class AdvancedFluid {
 		this.settings = {
 			force: 0.1,
 			viscosity: 0,
-			buoyancy: 0.2,
+			buoyancy: 0.1,
 			accelScale: 0.3,
 			glow: (typeof window !== "undefined" && !!window.__fluidGlow),
 			flames: false,
 			accelEnabled: false,
-			decay: 0.99,
-			swirliness: 0.15,
+			decay: 0.9,
+			swirliness: 0.41,
 			flameSize: 3
 		};
 		this.accel = { x: 0, y: 0 };
