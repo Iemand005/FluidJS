@@ -68,13 +68,13 @@ class AdvancedFluid {
 		const gmag = Math.hypot(ax, ay);
 		let dx, dy;
 		if (this.settings.flames) {
-			// Flame rises opposite gravity: accel points up.
+			// Flame rises opposite gravity.
 			if (gmag < 1e-3) { dx = 0; dy = -1; }
-			else { dx = ax / gmag; dy = ay / gmag; }
-		} else {
-			// Smoke falls with gravity: opposite of accel.
-			if (gmag < 1e-3) { dx = 0; dy = 1; }
 			else { dx = -ax / gmag; dy = -ay / gmag; }
+		} else {
+			// Smoke falls with gravity.
+			if (gmag < 1e-3) { dx = 0; dy = 1; }
+			else { dx = ax / gmag; dy = ay / gmag; }
 		}
 		const b = this.settings.buoyancy;
 		const fx = this.settings.flames ? 0 : this.settings.force * ax * this.settings.accelScale;
