@@ -6,13 +6,16 @@ class AdvancedFluid {
 		this.renderer = renderer;
 		this.fluid = renderer.fluid;
 		this.settings = {
-			force: 0.5,
+			force: 0.1,
 			viscosity: 0,
-			buoyancy: 0.15,
+			buoyancy: 0.2,
 			accelScale: 0.3,
 			glow: (typeof window !== "undefined" && !!window.__fluidGlow),
 			flames: false,
-			accelEnabled: false
+			accelEnabled: false,
+			decay: 0.99,
+			swirliness: 0.15,
+			flameSize: 3
 		};
 		this.accel = { x: 0, y: 0 };
 		this.menuOpen = false;
@@ -46,6 +49,7 @@ class AdvancedFluid {
 		const f = this.fluid;
 		const originalStep = f.step.bind(f);
 		f.step = function () {
+			if (self.settings.swirliness) self.fluid.swirl(self.settings.swirliness);
 			self.applyForces();
 			originalStep();
 		};
@@ -55,6 +59,8 @@ class AdvancedFluid {
 		const f = this.fluid;
 		if (!f) return;
 		f.viscosity = this.settings.viscosity;
+		f.fade = this.settings.decay;
+		f.splatRadius = this.settings.flameSize;
 		const ax = this.settings.accelEnabled ? this.accel.x : 0;
 		const ay = this.settings.accelEnabled ? this.accel.y : 0;
 		const fx = this.settings.force * ax * this.settings.accelScale;
@@ -217,6 +223,9 @@ class AdvancedFluid {
 		makeRange("Force", "force", 0, 5, 0.1);
 		makeRange("Buoyancy", "buoyancy", 0, 2, 0.1);
 		makeRange("Accel scale", "accelScale", 0, 5, 0.1);
+		makeRange("Decay", "decay", 0.9, 0.999, 0.001);
+		makeRange("Swirliness", "swirliness", 0, 0.5, 0.01);
+		makeRange("Flame size", "flameSize", 1, 8, 0.5);
 
 		// Accelerometer
 		const accelWrap = document.createElement("div");

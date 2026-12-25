@@ -289,6 +289,7 @@ class DyedFluid extends Fluid {
 		super(width, height);
 		this.scale = scale;
 		this.fade = fade;
+		this.splatRadius = 6;
 		const make = () => new Float32Array(width * scale * height * scale);
 		this.dye = Array.from({ length: channels }, make);
 		this.spare = Array.from({ length: channels }, make);
@@ -311,7 +312,7 @@ class DyedFluid extends Fluid {
 		this.moveDye();
 	}
 
-	swirl() {
+	swirl(amount = 0.15) {
 		const { u, v, curl: c, W, H } = this;
 		for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
 			const i = y * W + x;
@@ -321,7 +322,7 @@ class DyedFluid extends Fluid {
 			const i = y * W + x;
 			const gx = (Math.abs(c[i + 1]) - Math.abs(c[i - 1])) * 0.5;
 			const gy = (Math.abs(c[i + W]) - Math.abs(c[i - W])) * 0.5;
-			const k = 0.15 * c[i] / (Math.hypot(gx, gy) + 1e-5);
+			const k = amount * c[i] / (Math.hypot(gx, gy) + 1e-5);
 			u[i] += gy * k;
 			v[i] -= gx * k;
 		}

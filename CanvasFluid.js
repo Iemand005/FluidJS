@@ -114,7 +114,7 @@ function onPointerDown(ev) {
 	hue += 1.7;
 	const [x, y] = toGrid(ev);
 	pointers[id] = { x, y, hue };
-	renderer.fluid.splat(x, y, 0, 0, colour(hue));
+	renderer.fluid.splat(x, y, 0, 0, colour(hue), renderer.fluid.splatRadius);
 }
 
 function onPointerMove(ev) {
@@ -128,7 +128,7 @@ function onPointerMove(ev) {
 	const color = colour(p.hue += 0.03).map((c) => c * 0.25);
 	for (let s = 1; s <= steps; s++)
 		renderer.fluid.splat(p.x + dx * s / steps, p.y + dy * s / steps,
-			dx * 0.5 / steps, dy * 0.5 / steps, color);
+			dx * 0.5 / steps, dy * 0.5 / steps, color, renderer.fluid.splatRadius);
 	p.x = x;
 	p.y = y;
 }
@@ -163,7 +163,7 @@ function render(now) {
 			if (!p) continue;
 			p.hue += 0.01;
 			const color = colour(p.hue).map((c) => c * 0.25);
-			renderer.fluid.splat(p.x, p.y, 0, 0, color);
+			renderer.fluid.splat(p.x, p.y, 0, 0, color, renderer.fluid.splatRadius);
 		}
 		renderer.fluid.step();
 		accumulator -= dt;
