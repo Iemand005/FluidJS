@@ -157,6 +157,14 @@ function render(now) {
 	accumulator = Math.min(accumulator + (now - lastTime) / 1000, dt * 3);
 	lastTime = now;
 	while (accumulator >= dt) {
+cunti		// keep emitting smoke for pointers that are held still
+		for (const id in pointers) {
+			const p = pointers[id];
+			if (!p) continue;
+			p.hue += 0.01;
+			const color = colour(p.hue).map((c) => c * 0.25);
+			renderer.fluid.splat(p.x, p.y, 0, 0, color);
+		}
 		renderer.fluid.step();
 		accumulator -= dt;
 		changed = true;
