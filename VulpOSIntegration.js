@@ -15,10 +15,10 @@ Loader.onVulpOS(os => {
 		// ODO: stop rendering invisible wallpapers
 	});
 	
-	wallpaperAPI.on('mousemove', (p) => {
+	wallpaperAPI.on('mousemove', (ease) => {
 		// `con`
 		// this.mx = p.x / innerWidth - .5; this.my = p.y / innerHeight - .5;
-		const {x, y} = p;
+		const {x, y} = e;
 		if (e.buttons) console.log("yup it moved", x, y)
 		
 	});
