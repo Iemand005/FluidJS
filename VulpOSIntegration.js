@@ -19,7 +19,7 @@ Loader.onVulpOS(os => {
 		// `con`
 		// this.mx = p.x / innerWidth - .5; this.my = p.y / innerHeight - .5;
 		const {x, y} = p;
-		console.log("yup it moved", x, y)
+		if (e.buttons) console.log("yup it moved", x, y)
 		
 	});
 	
