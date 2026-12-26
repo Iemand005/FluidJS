@@ -6,7 +6,8 @@
 	"include": [
 		"**/*.js",
 		"*.d.ts",
-		"WebGraphics/*.d.ts"
+		"WebGraphics/*.d.ts",
+		"../../VulpAPI/VulpAPI.d.ts"
 	],
 	"exclude": [
 		"WebGraphics/*.js"
