@@ -14,11 +14,6 @@ wallpaperAPI.on('visibility', (payload) => {
 });
 
 wallpaperAPI.on('mousemove', (p) => {
-	this.mx = p.x / innerWidth - .5; this.my = p.y / innerHeight - .5;
-	if (p.buttons) {
-		if (this.lastTrailX === null || Math.hypot(p.x - this.lastTrailX, p.y - this.lastTrailY) > 18) {
-			this.spawnClickStar(p.x, p.y);
-			this.lastTrailX = p.x; this.lastTrailY = p.y;
-		}
-	} else { this.lastTrailX = null; this.lastTrailY = null; }
+	// `con`
+	console.log("yup it moved")
 });
