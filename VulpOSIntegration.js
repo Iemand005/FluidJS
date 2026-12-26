@@ -17,3 +17,5 @@ wallpaperAPI.on('mousemove', (p) => {
 	// `con`
 	console.log("yup it moved")
 });
+
+console.log("hihi")
