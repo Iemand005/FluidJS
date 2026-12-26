@@ -10,11 +10,15 @@ if (typeof LVMessenger !== 'undefined') {
 }
 
 wallpaperAPI.on('visibility', (payload) => {
-	if (!galaxy) return;
-	// payload.active === true means this desktop/wallpaper is the visible one
-	if (payload && typeof payload.active === 'boolean') {
-		galaxy._awaitingVisibility = false;
-		galaxy._hiddenByDesktop = !payload.active;
-		galaxy._syncPause();
-	}
+	// ODO: stop rendering invisible wallpapers
+});
+
+wallpaperAPI.on('mousemove', (p) => {
+	this.mx = p.x / innerWidth - .5; this.my = p.y / innerHeight - .5;
+	if (p.buttons) {
+		if (this.lastTrailX === null || Math.hypot(p.x - this.lastTrailX, p.y - this.lastTrailY) > 18) {
+			this.spawnClickStar(p.x, p.y);
+			this.lastTrailX = p.x; this.lastTrailY = p.y;
+		}
+	} else { this.lastTrailX = null; this.lastTrailY = null; }
 });
