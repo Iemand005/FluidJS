@@ -20,7 +20,7 @@ Loader.onVulpOS(os => {
 		// this.mx = p.x / innerWidth - .5; this.my = p.y / innerHeight - .5;
 		const {x, y} = e;
 		if (e.buttons) console.log("yup it moved", x, y)
-		
+		window.fluidPointerMove({clientX: x, clientY: y})
 	});
 	
 	wallpaperAPI.on('click', (p) => {
@@ -28,7 +28,10 @@ Loader.onVulpOS(os => {
 		// this.mx = p.x / innerWidth - .5; this.my = p.y / innerHeight - .5;
 		const {x, y} = p;
 		console.log("yup it moved", x, y)
-		
+		window.fluidPointerDown({clientX: x, clientY: y})
+// 		window.fluidPointerDown = onPointerDown;
+// window.fluidPointerMove = onPointerMove;
+// window.fluidPointerUp = onPointerUp;
 	});
 	
 	console.log("hihi", wallpaperAPI)
