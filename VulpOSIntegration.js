@@ -17,7 +17,18 @@ Loader.onVulpOS(os => {
 	
 	wallpaperAPI.on('mousemove', (p) => {
 		// `con`
-		console.log("yup it moved")
+		// this.mx = p.x / innerWidth - .5; this.my = p.y / innerHeight - .5;
+		const {x, y} = p;
+		console.log("yup it moved", x, y)
+		
+	});
+	
+	wallpaperAPI.on('click', (p) => {
+		// `con`
+		// this.mx = p.x / innerWidth - .5; this.my = p.y / innerHeight - .5;
+		const {x, y} = p;
+		console.log("yup it moved", x, y)
+		
 	});
 	
 	console.log("hihi", wallpaperAPI)
