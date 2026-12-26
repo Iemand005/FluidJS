@@ -15,7 +15,7 @@ Loader.onVulpOS(os => {
 		// ODO: stop rendering invisible wallpapers
 	});
 	
-	wallpaperAPI.on('mousemove', (ease) => {
+	wallpaperAPI.on('mousemove', (e) => {
 		// `con`
 		// this.mx = p.x / innerWidth - .5; this.my = p.y / innerHeight - .5;
 		const {x, y} = e;
