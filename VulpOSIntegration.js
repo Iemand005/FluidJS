@@ -1,3 +1,8 @@
+
+Loader.onVulpOS(os =>. {
+	
+});
+
 const wallpaperAPI = {
 	_listeners: {},
 	on(type, cb) { (this._listeners[type] = this._listeners[type] || []).push(cb); },
